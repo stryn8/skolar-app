@@ -1,0 +1,14 @@
+node_modules/
+.env
+.env.*
+!.env.example
+CLAUDE.local.md
+*.keystore
+!debug.keystore
+service-account*.json
+apps/api/src/generated/
+apps/mobile/android/
+apps/mobile/ios/
+.expo/
+dist/
+coverage/
