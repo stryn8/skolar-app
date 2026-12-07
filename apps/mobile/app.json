@@ -1,0 +1,40 @@
+{
+  "expo": {
+    "name": "Skolar",
+    "slug": "skolar",
+    "scheme": "skolar",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0A0A0A",
+    "icon": "./assets/images/icon.png",
+    "android": {
+      "package": "com.skolar.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/icon.png",
+        "backgroundColor": "#0A0A0A"
+      }
+    },
+    "ios": {
+      "bundleIdentifier": "com.skolar.app"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#0A0A0A",
+          "image": "./assets/splash/skolar-wordmark-1024.png",
+          "imageWidth": 250
+        }
+      ],
+      "./plugins/withAndroidBuildFixes",
+      "@react-native-google-signin/google-signin",
+      "expo-secure-store"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

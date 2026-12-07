@@ -10,13 +10,23 @@
 - Expo SDK 58 (the plan said 57 or later; 58 is current).
 - Prisma ORM 7 (8 is still a release candidate).
 - Node 24.
-- Android package name `com.skolar` (same as the old app).
+- Android package name `com.skolar.app` (iOS bundle id the same). Changed 2026-12-07 from `com.skolar`, which is the owner's earlier Skolar app.
 - Amber zone colour #F59E0B (the old theme had only green and red).
 - Login card: Google button widened to full width with text, because it is now the main action.
 - Teacher backup sign-in: email code to the teacher email on file.
 - Overall attendance ring kept on the dashboard as information; eligibility shown per subject.
 
-## C. Data model draft (fields are a starting sketch; confirm before the first migration)
+## C. Data model (built 2026-12-07; the source of truth is now `apps/api/prisma/schema.prisma`)
+Additions to the sketch below, made while writing the schema:
+- ClassSession also stores subject, section, teacher, period, periods (a lab spans 3) and room, and its slot is optional, because extra classes have no slot and reschedules and room changes differ from the slot. Unique (slot, date).
+- TimetableSlot has `periods` (default 1).
+- Marks: one row per enrollment, plus submittedAt and releasedAt. Grade is stored with the shared spellings (O, A+, ..., Ab).
+- Notification and Device point at exactly one student or one teacher (check constraint).
+- AuditLog: actorKind (Teacher / Admin / Seed / System) plus an optional actor teacher.
+- IdempotencyKey also stores the teacher, so one teacher can never replay another's key.
+- Emails are stored lower-case (check constraint). Ids are UUID v7.
+
+Original sketch:
 - Contact: regNo, email (Gmail used for Google sign-in), phone
 - Student: regNo, name, branch, semester, photoPath, authUserId (linked on first sign-in)
 - Teacher: name, email, department, authUserId
@@ -33,13 +43,14 @@
 - AuditLog: actor, entity, entityId, before, after, createdAt
 - Device: user, expoPushToken
 - IdempotencyKey: key (unique), requestHash, response, createdAt
-Relations: Contact 1:1 Student; Student 1:N Enrollment; Section 1:N Enrollment; Enrollment 1:N Marks; Section 1:N TimetableSlot; TimetableSlot 1:N ClassSession; ClassSession 1:N AttendanceRecord; ClassSession 1:N LabRecord; Teacher 1:N TimetableSlot; Subject 1:N SyllabusItem.
+- SemesterResult (added 2026-12-07): student, semester, credits, creditPoints, sgpa; unique (student, semester). One row per finished past semester, entered by admin. CGPA = (sum of past creditPoints + current semester's released creditPoints) / (sum of matching credits).
+Relations: Contact 1:1 Student; Student 1:N Enrollment; Student 1:N SemesterResult; Section 1:N Enrollment; Enrollment 1:N Marks; Section 1:N TimetableSlot; TimetableSlot 1:N ClassSession; ClassSession 1:N AttendanceRecord; ClassSession 1:N LabRecord; Teacher 1:N TimetableSlot; Subject 1:N SyllabusItem.
 
 ## D. Still open (the agent must ask, never guess)
-1. Period timings, working days and the room list (use clearly fake placeholders until given).
-2. Dummy seed content: how many students, which subjects (fake names or the real 7th-sem IT list?), how many weeks of history, and which demo accounts map to which of your Gmail addresses (you need one Gmail mapped to a student and one to a teacher to demo both sides).
-3. App icon: only a 192 px launcher icon exists. Provide a 1024 px source, or let the agent redraw the green "S" as SVG.
-4. Sending domain for Resend (needed before codes can reach other people's inboxes; without it, test codes only reach your own Resend account email).
+1. ~~Period timings, working days and the room list.~~ Decided 2026-12-07: fake placeholders, see docs/seed-data.md (Mon to Fri, P1 to P7, 7 rooms).
+2. ~~Dummy seed content.~~ Decided 2026-12-07: all fake, see docs/seed-data.md (30 students, 6 teachers, 8 fake subjects, 10 weeks of history). Demo Gmail addresses live only in `apps/api/.env` and `CLAUDE.local.md`, never in git.
+3. ~~App icon.~~ Decided 2026-12-07: owner supplied `legacy-assets/launcher/Icon-1024.png`.
+4. Sending domain for Resend (needed before codes can reach other people's inboxes; without it, test codes only reach your own Resend account email). For now (2026-12-07): no domain; the demo student account uses the owner's Resend sign-up email (`DEMO_STUDENT_EMAIL` in `.env`), sender `onboarding@resend.dev`. The demo teacher cannot receive codes until a domain is verified; teachers use Google sign-in.
 5. Duty, sports, NCC and NSS attendance (up to 10% with prior permission): not modelled.
 6. Hosting beyond free tiers before any real use (Render sleeps; Supabase pauses after a week idle and has no automatic backups).
 7. Whether the report's Section 3.4 should also mention Google sign-in.

@@ -1,0 +1,12 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Flat node_modules. The Android NDK's ninja (1.10) cannot read Windows paths over 260
+# characters, and pnpm's nested .pnpm folders push native build paths past 400.
+nodeLinker: hoisted
+
+allowBuilds:
+  esbuild: true
+  prisma: true
+  "@prisma/engines": true

@@ -16,15 +16,16 @@ Do the parts in order. Parts A and B are one-time. Tick each box as you go.
 1. [ ] **Supabase**: create a new project (region close to India, e.g. Mumbai). Note the project ref, the publishable and secret keys, and the transaction pooler (6543) and session pooler (5432) connection strings.
 2. [ ] **Google Cloud**: create a project, set up the OAuth consent screen, then create OAuth client IDs:
    - Web client ID: goes into Supabase Google provider and `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`.
-   - Android client ID: package `com.skolar` plus the SHA-1 of your debug keystore. Get the SHA-1 after the first Android build: `cd apps/mobile/android && ./gradlew signingReport`. Add a second Android client for the release SHA-1 later.
+   - Android client ID: package `com.skolar.app` plus the SHA-1 of your debug keystore. Get the SHA-1 after the first Android build: `cd apps/mobile/android && ./gradlew signingReport`. Add a second Android client for the release SHA-1 later.
 3. [ ] **Supabase Auth settings** (dashboard):
    - Authentication > Providers > Google: turn on, paste the Web client ID first, then the Android client ID (comma separated), plus the Web client secret. If sign-in fails with a nonce error, turn on "Skip nonce check" (Supabase allows this for native clients that cannot pass a nonce).
    - Authentication > Emails > SMTP: custom SMTP with Resend (host `smtp.resend.com`, port 465, user `resend`, password = your Resend API key, sender from your Resend domain).
-   - Email template for sign-in codes: include `{{ .Token }}` so the email carries the 6-digit code.
-   - After the first migration creates the allow-list function: Authentication > Hooks > Before User Created, choose that Postgres function.
+   - Email templates for sign-in codes: put `{{ .Token }}` in both **Magic Link** (people who already signed in once) and **Confirm signup** (first sign-in ever), so both emails carry the 6-digit code. Example body: `<p>Your Skolar sign-in code is <strong>{{ .Token }}</strong>. It expires in 10 minutes.</p>`
+   - Authentication > Providers > Email: Email OTP length 6, Email OTP expiration 600 seconds.
+   - After the first migration creates the allow-list function: Authentication > Hooks > Before User Created, hook type Postgres, schema `public`, function `hook_before_user_created`. (Created by migration `auth_allow_list_hook`; check it with `pnpm --filter api db:check-hook`.)
 4. [ ] **Resend**: create an API key. Until you verify a domain, codes reach only your own Resend account email (fine for the first demo account).
 5. [ ] **Expo account**: sign up at expo.dev; the app gets a projectId (needed for push tokens).
-6. [ ] **Firebase** (push): create a Firebase project with Android app `com.skolar`, download `google-services.json` into apps/mobile, and upload an FCM V1 service-account key to Expo (`eas credentials` or expo.dev > Credentials). Keep the key file out of git.
+6. [ ] **Firebase** (push): create a Firebase project with Android app `com.skolar.app`, download `google-services.json` into apps/mobile, and upload an FCM V1 service-account key to Expo (`eas credentials` or expo.dev > Credentials). Keep the key file out of git.
 7. [ ] **Render** (later, for the demo): create a free web service for apps/api when the API is ready.
 
 ## Part C. The repository

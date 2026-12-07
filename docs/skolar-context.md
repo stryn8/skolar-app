@@ -24,7 +24,7 @@ The app uses supabase-js only for sign-in. All data goes through the API.
 - The report (Section 3.4, Figure 6) describes the reg no + emailed code path; it stays true as the backup.
 
 ## 4. Data model (main tables)
-Student, Contact, Teacher, Subject, Section (class or lab batch), Enrollment, TimetableSlot, ClassSession, AttendanceRecord, LabRecord, Marks, SyllabusItem, Notification, AuditLog, Device (push tokens), IdempotencyKey. Draft fields are in docs/open-decisions.md.
+Student, Contact, Teacher, Subject, Section (class or lab batch), Enrollment, TimetableSlot, ClassSession, AttendanceRecord, LabRecord, Marks, SyllabusItem, Notification, AuditLog, Device (push tokens), IdempotencyKey, SemesterResult (past-semester totals for CGPA). Draft fields are in docs/open-decisions.md.
 - Attendance is stored per session, never as totals.
 - Session status: Scheduled / Held / Cancelled / Extra / Rescheduled. Cancelled sessions are left out of the total.
 - Percentage = attended / (held + extra). Present / Absent only.
