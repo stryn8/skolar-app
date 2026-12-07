@@ -15,5 +15,7 @@ export function HomeHeader({ name }: { name: string }) {
 }
 
 const styles = StyleSheet.create({
-  name: { marginTop: -7 },
+  // Lexend leaves more space before a letter at the larger name size, so it sat about 1 dp
+  // right of "Hello"; pull it back so both left edges line up.
+  name: { marginTop: -7, marginLeft: -1 },
 });
