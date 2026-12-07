@@ -10,3 +10,7 @@ allowBuilds:
   esbuild: true
   prisma: true
   "@prisma/engines": true
+
+permissions:
+  expo-sqlite:
+    skills: true

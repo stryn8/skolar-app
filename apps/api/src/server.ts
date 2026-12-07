@@ -6,6 +6,7 @@ import { prismaSignInDirectory } from './auth/prisma-sign-in-directory.js';
 import { supabaseCodeService } from './auth/sign-in-codes.js';
 import { supabaseTokenVerifier } from './auth/token.js';
 import { prisma } from './lib/prisma.js';
+import { prismaTeachingStore } from './teaching/prisma-store.js';
 import { requireEnv } from './load-env.js';
 
 const port = Number(process.env.PORT ?? 3001);
@@ -17,6 +18,7 @@ const app = createApp({
   directory: prismaSignInDirectory(prisma),
   hintSecret: requireEnv('CODE_HINT_SECRET'),
   attendance: prismaAttendanceStore(prisma),
+  teaching: prismaTeachingStore(prisma),
 });
 
 app.listen(port, () => {

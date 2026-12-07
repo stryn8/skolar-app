@@ -2,7 +2,7 @@ import { ActivityIndicator, Image, Pressable, StyleSheet, View, type PressablePr
 import { borders, colors, radii, spacing, touchTarget, type } from '@/theme';
 import { AppText } from './AppText';
 
-type Variant = 'primary' | 'secondary' | 'google' | 'link';
+type Variant = 'primary' | 'danger' | 'secondary' | 'google' | 'link';
 
 export interface ButtonProps extends Omit<PressableProps, 'children' | 'style'> {
   label: string;
@@ -15,12 +15,13 @@ const googleIcon = require('../../assets/icons/google.png');
 /**
  * primary: green, uppercase label (port spec), the one main action of a step.
  * google: Google's dark button with the "G" (1 px stroke), full width, the main way in.
+ * danger: red, for an action that undoes the plan for others (Cancel class).
  * secondary: slate outline, for quiet actions such as Sign out.
  * link: green text, for switching paths ("Use registration number instead", "Back").
  */
 export function Button({ label, variant = 'primary', loading = false, disabled, ...rest }: ButtonProps) {
   const inactive = disabled || loading;
-  const spinner = variant === 'google' ? colors.googleText : variant === 'primary' ? colors.text : colors.primary;
+  const spinner = variant === 'google' ? colors.googleText : variant === 'primary' || variant === 'danger' ? colors.text : colors.primary;
 
   return (
     <Pressable
@@ -46,7 +47,7 @@ export function Button({ label, variant = 'primary', loading = false, disabled, 
           <AppText
             style={[
               type.button,
-              variant === 'primary' && styles.upper,
+              (variant === 'primary' || variant === 'danger') && styles.upper,
               variant === 'google' && { color: colors.googleText },
               (variant === 'link' || variant === 'secondary') && { color: variant === 'link' ? colors.primary : colors.text },
               variant === 'link' && type.label,
@@ -69,6 +70,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   primary: { backgroundColor: colors.primary, paddingVertical: spacing.m, paddingHorizontal: spacing.l },
+  danger: { backgroundColor: colors.red, paddingVertical: spacing.m, paddingHorizontal: spacing.l },
   secondary: {
     borderWidth: borders.width,
     borderColor: colors.surface,
@@ -92,6 +94,7 @@ const styles = StyleSheet.create({
 
 const pressedStyles = StyleSheet.create({
   primary: { backgroundColor: colors.primaryPressed },
+  danger: { opacity: 0.85 },
   secondary: { backgroundColor: colors.surface },
   google: { backgroundColor: colors.googlePressed },
   link: { opacity: 0.6 },

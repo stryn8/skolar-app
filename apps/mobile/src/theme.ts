@@ -27,6 +27,8 @@ export const colors = {
   googlePressed: '#1F1F21',
   googleStroke: 'rgba(142,145,143,0.4)',
   googleText: '#E3E3E3',
+  /** Absent row on the attendance sheet. */
+  redTint: 'rgba(191,0,0,0.12)',
   /** Android press ripple over filled buttons. */
   ripple: 'rgba(255,255,255,0.12)',
 } as const;

@@ -19,6 +19,8 @@ interface ToastMessage {
 
 interface ToastState {
   current: ToastMessage | null;
+  /** Extra space a screen keeps clear at the bottom (a fixed Save bar), in dp. */
+  lift: number;
   show: (message: string, options?: { tone?: ToastTone; action?: ToastMessage['action'] }) => void;
   hide: () => void;
 }
@@ -27,6 +29,7 @@ let nextId = 1;
 
 export const useToast = create<ToastState>((set) => ({
   current: null,
+  lift: 0,
   show: (message, options) => set({ current: { id: nextId++, message, tone: options?.tone ?? 'neutral', action: options?.action } }),
   hide: () => set({ current: null }),
 }));
@@ -43,6 +46,7 @@ const barColor: Record<ToastTone, string | undefined> = {
 /** Mount once, in the root layout. */
 export function ToastHost() {
   const current = useToast((s) => s.current);
+  const lift = useToast((s) => s.lift);
   const hide = useToast((s) => s.hide);
   const insets = useSafeAreaInsets();
   const keyboard = useKeyboardHeight();
@@ -58,7 +62,7 @@ export function ToastHost() {
   const bar = barColor[current.tone];
 
   return (
-    <View pointerEvents="box-none" style={[styles.layer, { bottom: (keyboard > 0 ? keyboard : insets.bottom) + spacing.xl }]}>
+    <View pointerEvents="box-none" style={[styles.layer, { bottom: keyboard > 0 ? keyboard + spacing.xl : insets.bottom + spacing.xl + lift }]}>
       <Animated.View
         key={current.id}
         entering={FadeInDown.duration(motion.standard)}
@@ -117,4 +121,12 @@ function useKeyboardHeight(): number {
     };
   }, []);
   return height;
+}
+
+/** Keep toasts above a screen's fixed bottom bar while the screen is shown. */
+export function useToastLift(height: number): void {
+  useEffect(() => {
+    useToast.setState({ lift: height });
+    return () => useToast.setState({ lift: 0 });
+  }, [height]);
 }

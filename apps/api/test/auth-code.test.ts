@@ -7,6 +7,7 @@ import { HttpError } from '../src/lib/http-error.js';
 import { RateLimiter } from '../src/lib/rate-limit.js';
 import { FakeCodeService, GOOD_CODE, MemoryIdentityStore, fakeCodeDeps } from './helpers/auth.js';
 import { MemoryAttendanceStore } from './helpers/attendance.js';
+import { MemoryTeachingStore } from './helpers/teaching.js';
 
 let codes: FakeCodeService;
 let app: ReturnType<typeof createApp>;
@@ -20,7 +21,7 @@ function build(overrides: Partial<ReturnType<typeof fakeCodeDeps>> = {}) {
       throw new HttpError(401, 'unauthorized', 'Sign in to continue.');
     },
     identities: new MemoryIdentityStore([]),
-    ...fakeCodeDeps(codes), attendance: new MemoryAttendanceStore(),
+    ...fakeCodeDeps(codes), attendance: new MemoryAttendanceStore(), teaching: new MemoryTeachingStore(),
     now: () => clock,
     ...overrides,
   });

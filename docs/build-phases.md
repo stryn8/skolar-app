@@ -49,8 +49,8 @@ Phase check (3): `pnpm --filter api db:migrate` up to date, `db:check`, `db:chec
 - [x] 4b. Backup code endpoints. Test: T7, T8. Live run done 2026-12-08 (real code by email, verify, wrong code refused).
   Built 2026-12-07: `POST /auth/code/request` and `/verify` (`src/routes/auth-code.ts`, Supabase calls in `src/auth/sign-in-codes.ts`). 17 tests: T7 (wrong and expired code), T8 (no code sent, same reply), stable made-up hint for unknown numbers, teacher email path, send failure stays neutral, unknown number looks like a wrong code and is slowed to 800 ms, rate limits (3 requests and 5 checks per reg no, 10 and 20 per address, per 15 minutes) that treat known and unknown numbers the same.
   Left: owner adds `CODE_HINT_SECRET` and the Supabase email settings (docs/SETUP.md), then a live run with the demo student.
-- [ ] 4c. Sessions today, timetable, cancel / reschedule / extra / room. Test: T2, T3, T14.
-- [ ] 4d. Attendance and lab-record batch writes (idempotent, audit log). Test: T4 (server side), T5, T11.
+- [x] 4c. Sessions today, timetable, cancel / reschedule / extra / room. Test: T2, T3, T14.
+- [x] 4d. Attendance and lab-record batch writes (idempotent, audit log). Test: T4 (server side), T5, T11.
 - [x] 4e. Attendance summary and subject detail. Test: T6, T9, T12 (plus T11 first-lab rule, unmarked sessions not counted, 404 for a subject not enrolled). Checked against the live database: the API matches the seed printout.
 
 ## Phase 5. Mobile sign-in
@@ -71,7 +71,10 @@ Needs: Google OAuth client IDs, Supabase Google provider, Resend SMTP.
   Test: numbers on screen match the seed and the shared calculators.
 
 ## Phase 7. Teacher side
-- [ ] 7a. Today and full timetable. 7b. Cancel / reschedule / extra / room change. 7c. Attendance sheet with gestures (T1). 7d. Offline outbox and sync (T4).
+- [x] 7a. Today and full timetable: week strip (Mon to Fri) with class cards; timetable one day at a time, P1 to P7, own classes outlined green, free slots shown.
+- [x] 7b. Cancel / move / extra class / room change from bottom sheets. Clashes are allowed; the sheet names the classes already in that slot. Periods that would run past P7 are greyed out.
+- [x] 7c. Attendance sheet (T1): starts all present, double tap = absent, tap = attendance-so-far card (ring, zone, last five), hold = student info, live counter, undo toast. Lab classes get a Submissions tab with the same gestures.
+- [x] 7d. Offline outbox and sync (T4): marks and unsent batches live in expo-sqlite; one sync at a time, oldest first, retry with backoff, "Pending sync" until the server confirms. Checked on the emulator with Wi-Fi and data off, then back on. Local data is cleared on sign-out.
 
 ## Phase 8. Labs, syllabus, grades, notifications
 - [ ] 8a. Submissions tab. 8b. Syllabus. 8c. Grades with rings and SGPA/CGPA (T10). 8d. Push notifications (needs Expo + Firebase).

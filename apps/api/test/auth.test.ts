@@ -20,6 +20,7 @@ import {
   type TestKeys,
 } from './helpers/auth.js';
 import { MemoryAttendanceStore } from './helpers/attendance.js';
+import { MemoryTeachingStore } from './helpers/teaching.js';
 
 let keys: TestKeys;
 let store: MemoryIdentityStore;
@@ -30,7 +31,7 @@ beforeAll(async () => {
 });
 beforeEach(() => {
   store = new MemoryIdentityStore([demoStudent(), demoTeacher()]);
-  app = createApp({ verifyToken: keys.verifyToken, identities: store, ...fakeCodeDeps(), attendance: new MemoryAttendanceStore() });
+  app = createApp({ verifyToken: keys.verifyToken, identities: store, ...fakeCodeDeps(), attendance: new MemoryAttendanceStore(), teaching: new MemoryTeachingStore() });
 });
 
 const me = (token?: string) => {
@@ -206,7 +207,7 @@ describe('signing keys unavailable', () => {
       issuer: ISSUER,
       audience: AUDIENCE,
     });
-    const down = createApp({ verifyToken, identities: store, ...fakeCodeDeps(), attendance: new MemoryAttendanceStore() });
+    const down = createApp({ verifyToken, identities: store, ...fakeCodeDeps(), attendance: new MemoryAttendanceStore(), teaching: new MemoryTeachingStore() });
     const res = await request(down).get('/me').set('Authorization', `Bearer ${await signToken(keys)}`);
     expect(res.status).toBe(503);
     expect(res.body.error.code).toBe('auth_unavailable');

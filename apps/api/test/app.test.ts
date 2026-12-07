@@ -7,13 +7,14 @@ import express from 'express';
 import { z } from 'zod';
 import { MemoryIdentityStore, fakeCodeDeps } from './helpers/auth.js';
 import { MemoryAttendanceStore } from './helpers/attendance.js';
+import { MemoryTeachingStore } from './helpers/teaching.js';
 
 const app = createApp({
   verifyToken: async () => {
     throw new HttpError(401, 'unauthorized', 'Sign in to continue.');
   },
   identities: new MemoryIdentityStore([]),
-  ...fakeCodeDeps(), attendance: new MemoryAttendanceStore(),
+  ...fakeCodeDeps(), attendance: new MemoryAttendanceStore(), teaching: new MemoryTeachingStore(),
 });
 
 describe('API skeleton', () => {

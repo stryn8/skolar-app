@@ -55,7 +55,7 @@ export default function RootLayout() {
             <Stack.Screen name="student" />
           </Stack.Protected>
           <Stack.Protected guard={status === 'signedIn' && role === 'teacher'}>
-            <Stack.Screen name="teacher/index" />
+            <Stack.Screen name="teacher" />
           </Stack.Protected>
           <Stack.Screen name="index" />
         </Stack>

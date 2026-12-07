@@ -29,3 +29,18 @@ export function eligibilityNote(subject: Pick<SubjectAttendance, 'eligibility'>)
       return null;
   }
 }
+
+/** "Period 2" or "Periods 5 to 7". */
+export function periodLabel(period: number, periods = 1): string {
+  return periods > 1 ? `Periods ${period} to ${period + periods - 1}` : `Period ${period}`;
+}
+
+/** "Tue, 8 Dec, period 2" (or "periods 5 to 7") for messages and confirmations. */
+export function formatWhen(isoDate: string, period: number, periods = 1): string {
+  return `${formatDay(isoDate)}, ${periodLabel(period, periods).toLowerCase()}`;
+}
+
+/** "Tue 8" for date chips. */
+export function shortDay(isoDate: string): string {
+  return formatDay(isoDate).replace(/,.*$/, '') + ` ${Number(isoDate.slice(8, 10))}`;
+}
