@@ -167,7 +167,7 @@ export default function SignIn() {
 function StartStep({ busy, onGoogle, onPick }: { busy: string | null; onGoogle: () => void; onPick: (who: Who) => void }) {
   return (
     <>
-      <StepHeading title="Sign in" hint="Use the Google account your college has on file." />
+      <StepHeading title="Sign in" hint="Use your registered Google account." />
       <Button variant="google" label="Continue with Google" loading={busy === 'google'} disabled={!!busy} onPress={onGoogle} />
       <OrDivider />
       <View style={styles.links}>
@@ -272,10 +272,10 @@ function CodeStep({
 function StepHeading({ title, hint, live }: { title: string; hint: string; live?: boolean }) {
   return (
     <View style={styles.heading}>
-      <AppText variant="heading" accessibilityRole="header">
+      <AppText variant="heading" accessibilityRole="header" style={styles.center}>
         {title}
       </AppText>
-      <AppText variant="small" tone="muted" accessibilityLiveRegion={live ? 'polite' : undefined}>
+      <AppText variant="small" tone="muted" style={styles.center} textBreakStrategy="balanced" accessibilityLiveRegion={live ? 'polite' : undefined}>
         {hint}
       </AppText>
     </View>
@@ -305,6 +305,7 @@ const styles = StyleSheet.create({
   stack: { gap: spacing.l },
   // Heading block gets extra room below it, so it reads as the step's title, not a field label.
   heading: { gap: spacing.xs, marginBottom: spacing.s },
+  center: { textAlign: 'center' },
   // The two other ways in sit as one group under the divider.
   links: { gap: spacing.s, marginTop: -spacing.xs },
   after: { marginTop: -spacing.xs },

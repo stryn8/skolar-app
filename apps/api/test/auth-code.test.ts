@@ -63,6 +63,15 @@ describe('POST /auth/code/request', () => {
     expect(codes.sent).toEqual(['teacher@example.com']);
   });
 
+  it('email path: hint is the typed email masked, whether or not it is on file', async () => {
+    const known = await ask({ email: 'Teacher@Example.com' });
+    const unknown = await ask({ email: 'nobody@example.com' });
+    expect(known.body.emailHint).toBe('te*****@example.com');
+    expect(unknown.body.emailHint).toBe('no*****@example.com');
+    expect(unknown.body.message).toBe(known.body.message);
+    expect(codes.sent).toEqual(['teacher@example.com']);
+  });
+
   it('a failing email send still gives the neutral reply', async () => {
     codes.sendCode = async () => {
       throw new Error('SMTP down');

@@ -5,6 +5,7 @@ import {
   codeRequestResponseSchema,
   codeRequestSchema,
   codeVerifySchema,
+  maskEmail,
   sessionResponseSchema,
   type CodeRequest,
 } from '@skolar/shared';
@@ -60,7 +61,10 @@ export function authCodeRouter(deps: CodeRouteDeps): Router {
     const email = await findEmail(body);
     // Not awaited: the reply takes the same time whether or not an email goes out.
     if (email) void deps.codes.sendCode(email).catch((error: unknown) => console.error('sendCode failed', error));
-    res.json(codeRequestResponseSchema.parse({ message: NEUTRAL, emailHint: emailHint(email, deps.hintSecret, key) }));
+    // Email path: the hint is always the typed address, masked. It is what the person entered,
+    // so it reveals nothing, and a made-up address here would only confuse them.
+    const hint = 'email' in body ? maskEmail(body.email) : emailHint(email, deps.hintSecret, key);
+    res.json(codeRequestResponseSchema.parse({ message: NEUTRAL, emailHint: hint }));
   });
 
   router.post('/auth/code/verify', async (req, res) => {

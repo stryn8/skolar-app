@@ -57,13 +57,13 @@ Phase check (3): `pnpm --filter api db:migrate` up to date, `db:check`, `db:chec
 Needs: Google OAuth client IDs, Supabase Google provider, Resend SMTP.
 - [x] 5a. Splash and login look (legacy-port-spec). Test: screenshot check on emulator.
   Done 2026-12-08. Design system in `src/theme.ts` (colours, Lexend type scale, spacing, radii, motion) and `src/ui/` (AppText, Button, TextField, CodeInput, OrDivider, Card, Wordmark, Toast, HomeHeader, ProfilePanel). Splash held until fonts and the saved session are ready; `Stack.Protected` sends each role to its home. One intro moment: the wordmark rises from the splash position and the card fades in (skipped when reduce motion is on). Screens: `app/sign-in.tsx` (Google, reg-no step, teacher email step, 6-digit code with 60 s resend wait), placeholder `app/student` and `app/teacher` homes with Sign out. Checked by emulator screenshots.
-- [~] 5b. Google sign-in. Test: demo student and demo teacher land on their home screens; unknown Google account shows the toast.
+- [x] 5b. Google sign-in. Test: demo student and demo teacher land on their home screens; unknown Google account shows the toast.
   Plumbing done 2026-12-07 (no UI yet): `src/config.ts`, `src/lib/supabase.ts` (sign-in only, session in SecureStore split into chunks), `src/lib/api.ts` (token, one refresh on token_expired, 75 s timeout for Render wake-up), `src/auth/session.ts` (Zustand, /me cached for offline start), `src/auth/sign-in.ts` (Google, code request and verify, final error wording). Packages: supabase-js, @react-native-google-signin/google-signin 17 (free version), expo-secure-store, react-native-url-polyfill, zustand, zod.
   Debug keystore SHA-1 (Expo's standard debug key): 5E:8F:16:06:2E:A3:CD:2C:4A:0D:54:78:76:BA:A6:F3:8C:AB:F6:25
   Needs from owner: Google Cloud Web and Android client IDs, Supabase Google provider, apps/mobile/.env.
-  2026-12-08: Google sign-in as the demo student opened the student home on the emulator. Still to check: demo teacher, unknown account toast.
+  2026-12-08: Google sign-in opened the right home for the demo student and the demo teacher on the emulator; an unregistered Google account was refused with the toast.
 - [~] 5c. Reg-no / email code backup. Test: code arrives, verify signs in, wrong code refused.
-  Student path checked on the emulator 2026-12-08: code arrived, verify opened the student home, Sign out went back to sign-in, wrong code showed "That code is wrong or has expired." Teacher email path not run yet.
+  Student path checked on the emulator 2026-12-08: code arrived, verify opened the student home, Sign out went back to sign-in, wrong code showed "That code is wrong or has expired." Teacher email path: app and API work (hint now masks the typed email), but Resend test mode refuses to send to the teacher address; live test waits for a verified domain (open decision D4).
 
 ## Phase 6. Student dashboard
 - [ ] 6a. Ring component. 6b. Dashboard from `/attendance/summary`. 6c. Subject detail with session list, pull to refresh.
