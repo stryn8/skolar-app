@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   attendancePercent,
   attendanceZone,
+  eligibility,
   skipAdvice,
   tallySessions,
   type AttendanceCount,
@@ -116,5 +117,14 @@ describe('tallySessions (rule 2: cancelled left out)', () => {
       { status: 'Held', mark: null }, // taken but not marked yet
     ]);
     expect(result).toEqual({ attended: 2, total: 3 });
+  });
+});
+
+describe('eligibility (Clause 7)', () => {
+  it('green eligible, amber condonation, red not eligible, no classes none', () => {
+    expect(eligibility(attendanceZone({ attended: 3, total: 4 }))).toBe('eligible'); // exactly 75.00
+    expect(eligibility(attendanceZone({ attended: 13, total: 20 }))).toBe('condonation'); // exactly 65.00
+    expect(eligibility(attendanceZone({ attended: 20, total: 36 }))).toBe('notEligible'); // T12: 55.56
+    expect(eligibility(attendanceZone({ attended: 0, total: 0 }))).toBeNull();
   });
 });

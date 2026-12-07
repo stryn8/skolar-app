@@ -6,6 +6,7 @@ import { madeUpHint } from '../src/auth/sign-in-codes.js';
 import { HttpError } from '../src/lib/http-error.js';
 import { RateLimiter } from '../src/lib/rate-limit.js';
 import { FakeCodeService, GOOD_CODE, MemoryIdentityStore, fakeCodeDeps } from './helpers/auth.js';
+import { MemoryAttendanceStore } from './helpers/attendance.js';
 
 let codes: FakeCodeService;
 let app: ReturnType<typeof createApp>;
@@ -19,7 +20,7 @@ function build(overrides: Partial<ReturnType<typeof fakeCodeDeps>> = {}) {
       throw new HttpError(401, 'unauthorized', 'Sign in to continue.');
     },
     identities: new MemoryIdentityStore([]),
-    ...fakeCodeDeps(codes),
+    ...fakeCodeDeps(codes), attendance: new MemoryAttendanceStore(),
     now: () => clock,
     ...overrides,
   });

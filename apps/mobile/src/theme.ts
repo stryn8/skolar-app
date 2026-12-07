@@ -62,6 +62,8 @@ export const type = {
   display: { fontFamily: fonts.m, fontSize: 32, lineHeight: 40 },
   name: { fontFamily: fonts.m, fontSize: 25, lineHeight: 32 },
   title: { fontFamily: fonts.m, fontSize: 22, lineHeight: 28 },
+  /** Subject name on a subject card. */
+  subtitle: { fontFamily: fonts.m, fontSize: 20, lineHeight: 26 },
   /** Step heading inside the sign-in card. */
   heading: { fontFamily: fonts.md, fontSize: 19, lineHeight: 26 },
   body: { fontFamily: fonts.m, fontSize: 16, lineHeight: 24 },
@@ -108,6 +110,8 @@ export const motion = {
   entrance: 560,
   toastMs: 4000,
   toastLongMs: 6500,
+  /** Attendance rings fill from 0 to their value (fixed, port spec). */
+  ring: 1200,
 } as const;
 
 /** Smallest touch target (Android guidance: 48 dp). */

@@ -51,7 +51,7 @@ Phase check (3): `pnpm --filter api db:migrate` up to date, `db:check`, `db:chec
   Left: owner adds `CODE_HINT_SECRET` and the Supabase email settings (docs/SETUP.md), then a live run with the demo student.
 - [ ] 4c. Sessions today, timetable, cancel / reschedule / extra / room. Test: T2, T3, T14.
 - [ ] 4d. Attendance and lab-record batch writes (idempotent, audit log). Test: T4 (server side), T5, T11.
-- [ ] 4e. Attendance summary and subject detail. Test: T6, T9, T12.
+- [x] 4e. Attendance summary and subject detail. Test: T6, T9, T12 (plus T11 first-lab rule, unmarked sessions not counted, 404 for a subject not enrolled). Checked against the live database: the API matches the seed printout.
 
 ## Phase 5. Mobile sign-in
 Needs: Google OAuth client IDs, Supabase Google provider, Resend SMTP.
@@ -66,7 +66,8 @@ Needs: Google OAuth client IDs, Supabase Google provider, Resend SMTP.
   Student path checked on the emulator 2026-12-08: code arrived, verify opened the student home, Sign out went back to sign-in, wrong code showed "That code is wrong or has expired." Teacher email path: app and API work (hint now masks the typed email), but Resend test mode refuses to send to the teacher address; live test waits for a verified domain (open decision D4).
 
 ## Phase 6. Student dashboard
-- [ ] 6a. Ring component. 6b. Dashboard from `/attendance/summary`. 6c. Subject detail with session list, pull to refresh.
+- [x] 6a. Ring component. 6b. Dashboard from `/attendance/summary`. 6c. Subject detail with session list, pull to refresh.
+  Checked on the emulator 2026-12-08 as the demo student: overall 135/171 = 78.95%, Theory B amber with the condonation note, Theory C 25/41 red ("Need to attend 23 classes"), Lab A shows record status and an Extra class. Subject screen shows classes as a month calendar (green present, red absent, outline cancelled or moved; tap a date for its classes). Profile and sign out work. Offline cache is still to come.
   Test: numbers on screen match the seed and the shared calculators.
 
 ## Phase 7. Teacher side

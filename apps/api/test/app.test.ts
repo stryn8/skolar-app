@@ -6,13 +6,14 @@ import { errorHandler } from '../src/middleware/errors.js';
 import express from 'express';
 import { z } from 'zod';
 import { MemoryIdentityStore, fakeCodeDeps } from './helpers/auth.js';
+import { MemoryAttendanceStore } from './helpers/attendance.js';
 
 const app = createApp({
   verifyToken: async () => {
     throw new HttpError(401, 'unauthorized', 'Sign in to continue.');
   },
   identities: new MemoryIdentityStore([]),
-  ...fakeCodeDeps(),
+  ...fakeCodeDeps(), attendance: new MemoryAttendanceStore(),
 });
 
 describe('API skeleton', () => {

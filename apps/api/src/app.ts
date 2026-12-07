@@ -2,10 +2,11 @@ import express from 'express';
 import { errorHandler, notFound } from './middleware/errors.js';
 import type { AuthDeps } from './middleware/auth.js';
 import { meRouter } from './routes/me.js';
+import { attendanceRouter, type AttendanceDeps } from './routes/attendance.js';
 import { authCodeRouter, type CodeRouteDeps } from './routes/auth-code.js';
 
 /** Everything the routes need from outside; tests pass fakes, server.ts the real ones. */
-export type AppDeps = AuthDeps & CodeRouteDeps;
+export type AppDeps = AuthDeps & CodeRouteDeps & AttendanceDeps;
 
 export function createApp(deps: AppDeps) {
   const app = express();
@@ -19,6 +20,7 @@ export function createApp(deps: AppDeps) {
   });
   app.use(authCodeRouter(deps));
   app.use(meRouter(deps));
+  app.use(attendanceRouter(deps));
 
   app.use(notFound);
   app.use(errorHandler);

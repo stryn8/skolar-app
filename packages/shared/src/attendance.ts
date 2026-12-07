@@ -84,3 +84,15 @@ export function skipAdvice(count: AttendanceCount): SkipAdvice {
   if (margin >= 0) return { kind: 'canSkip', classes: Math.floor(margin / 3) };
   return { kind: 'mustAttend', classes: -margin };
 }
+
+export const ELIGIBILITY = ['eligible', 'condonation', 'notEligible'] as const;
+/**
+ * What the zone means for the end-sem exam (Clause 7):
+ * green eligible; amber only through the condonation committee; red cannot sit the exam.
+ */
+export type Eligibility = (typeof ELIGIBILITY)[number];
+
+export function eligibility(zone: Zone | null): Eligibility | null {
+  if (zone === null) return null;
+  return zone === 'green' ? 'eligible' : zone === 'amber' ? 'condonation' : 'notEligible';
+}
