@@ -79,8 +79,8 @@ Needs: Google OAuth client IDs, Supabase Google provider, Resend SMTP.
 ## Phase 8. Labs, syllabus, grades, notifications
 - [x] 8a. Submissions tab. 8b. Syllabus (students and teachers). 8c. Grades with rings and SGPA/CGPA (T10).
 - [x] 8e. Admin dashboard (apps/admin, 2026-12-08): overview, marks release, read-only students, teachers and subjects. Real `Admin` role, email-code sign-in.
-- [x] 8f. Teacher marks entry (2026-12-08): Profile > Enter marks lists the teacher's subjects (`GET /marks`); the marks sheet (`GET /marks/:subjectId`) shows each student's total and grade, worked out with the shared rules; saving is `PUT /marks/:subjectId` (Draft); "Send for release" is `POST /marks/:subjectId/submit`. Marks entry needs a connection.
-- [x] 8g. Student screens work offline (2026-12-08): the attendance summary and subject screens keep a copy in expo-sqlite and show "Offline. Showing the ... saved at ..." when the server cannot be reached.
+- [x] 8f. Teacher marks entry (2026-12-08): Profile > Enter marks lists the teacher's subjects (`GET /marks`); the marks sheet (`GET /marks/:subjectId`) shows each student's total and grade, worked out with the shared rules; saving is `PUT /marks/:subjectId` (Draft); "Send for release" is `POST /marks/:subjectId/submit`. Marks entry needs a connection. Checked on the emulator 2026-12-08: typed marks for one student (live total and grade), sent 30 for release, sent rows locked, Project I appeared on the admin "Marks to release" page.
+- [x] 8g. Student screens work offline (2026-12-08): the attendance summary and subject screens keep a copy in expo-sqlite and show "Offline. Showing the ... saved at ..." when the server cannot be reached. The home screen saves every subject's classes in the background, so subjects never opened still open offline. Checked on the emulator with Wi-Fi and data off.
 - [~] 8d. Notifications: the in-app list and the Notification rows are done. Push to the phone (Expo + Firebase, FCM V1 key) is left for later, as the owner decided on 2026-12-08.
 
 ## Phase 9. Deploy and demo

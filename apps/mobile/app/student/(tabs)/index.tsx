@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNotifications } from '@/api/academics';
-import { useAttendanceSummary } from '@/api/attendance';
+import { useAttendanceSummary, usePrefetchSubjects } from '@/api/attendance';
 import { useSession } from '@/auth/session';
 import { borders, colors, radii, spacing } from '@/theme';
 import { AppText, BellButton, Chip, HomeHeader, LoadError, Loading, OfflineNote, Ring, SubjectCard, toast, useTabBarSpace } from '@/ui';
@@ -22,6 +22,8 @@ export default function StudentDashboard() {
   const tabSpace = useTabBarSpace();
   const [filter, setFilter] = useState<string>(ALL);
   const [refreshing, setRefreshing] = useState(false);
+  // Only after a fresh answer from the server: an offline copy means there is nothing to fetch.
+  usePrefetchSubjects(summary.data && summary.data.offlineSince === null ? summary.data.value.subjects.map((s) => s.subjectId) : null);
   if (me?.role !== 'student') return null;
 
   const data = summary.data?.value;

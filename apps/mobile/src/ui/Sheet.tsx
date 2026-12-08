@@ -1,7 +1,7 @@
 // Bottom sheet for short tasks (peek card, student info, class changes). Built on Modal;
 // tapping outside or the back button closes it.
-import type { ReactNode } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Keyboard, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { borders, colors, radii, spacing } from '@/theme';
 import { AppText } from './AppText';
@@ -9,11 +9,12 @@ import { Chip } from './Chip';
 
 export function Sheet({ visible, title, onClose, children }: { visible: boolean; title?: string; onClose: () => void; children: ReactNode }) {
   const insets = useSafeAreaInsets();
+  const keyboard = useKeyboardHeight();
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
       <View style={styles.fill}>
         <Pressable style={styles.backdrop} onPress={onClose} accessibilityRole="button" accessibilityLabel="Close" />
-        <View style={[styles.sheet, { paddingBottom: insets.bottom + spacing.l }]} accessibilityViewIsModal>
+        <View style={[styles.sheet, { paddingBottom: (keyboard || insets.bottom) + spacing.l }]} accessibilityViewIsModal>
           <View style={styles.grabber} />
           <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled" bounces={false}>
             {title ? (
@@ -27,6 +28,24 @@ export function Sheet({ visible, title, onClose, children }: { visible: boolean;
       </View>
     </Modal>
   );
+}
+
+/**
+ * Height of the on-screen keyboard, or 0. The sheet pads itself by this much so typed fields
+ * and the buttons below stay above the keyboard (the app is edge to edge, so Android does not
+ * resize the modal window for it).
+ */
+function useKeyboardHeight(): number {
+  const [height, setHeight] = useState(0);
+  useEffect(() => {
+    const shown = Keyboard.addListener('keyboardDidShow', (e) => setHeight(e.endCoordinates.height));
+    const hidden = Keyboard.addListener('keyboardDidHide', () => setHeight(0));
+    return () => {
+      shown.remove();
+      hidden.remove();
+    };
+  }, []);
+  return height;
 }
 
 /** A labelled row of choice chips that scrolls sideways. */
