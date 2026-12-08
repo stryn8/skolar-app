@@ -6,7 +6,7 @@ paths:
 
 - Expo SDK 58 (React Native 0.88, strict TypeScript API: no deep imports from `react-native/Libraries/*`). Expo Router for navigation; many React Navigation APIs were removed from Expo Router in SDK 58, so do not port React Navigation code from the old repo.
 - Development build only (`npx expo run:android`). Expo Go cannot run Google sign-in or push.
-- Android package name: `com.skolar` (matches the old app; Google OAuth Android client IDs depend on it, so do not change it without asking).
+- Android package name: `com.skolar.app` (iOS bundle id the same). Changed on 2026-12-07 from `com.skolar`, which belongs to the owner's earlier Skolar app. Google OAuth Android client IDs and Firebase depend on it, so do not change it without asking.
 - Splash: `expo-splash-screen` config plugin, background #0A0A0A, image `assets/splash/skolar-wordmark-1024.png`, imageWidth 250. Call `SplashScreen.preventAutoHideAsync()` at module scope; hide after the auth session and fonts are loaded. See docs/legacy-port-spec.md.
 - Fonts: load Lexend weights with expo-font (files in assets/fonts). Font map: s = Lexend-Light, m = Lexend-Regular, md = Lexend-Medium, l = Lexend-Bold, xl = Lexend-ExtraBold.
 - Theme tokens live in one file (`src/theme.ts`); never hard-code colours in screens.

@@ -1,0 +1,382 @@
+// Skolar database schema. Change it only through Prisma Migrate (CLAUDE.md rule 9).
+// Connection URLs live in prisma.config.ts (CLI) and src/lib/prisma.ts (runtime).
+// Every table has row level security on and no grants to anon/authenticated (see the
+// migration SQL): the API connects as the owner, the Supabase Data API sees nothing.
+// Check constraints live in the migration SQL (Prisma cannot express them).
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  runtime             = "nodejs"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------- enums (spellings match packages/shared) ----------
+
+enum SubjectType {
+  theory
+  lab
+  project
+  seminar
+}
+
+enum SectionType {
+  class
+  labBatch
+}
+
+enum SessionStatus {
+  Scheduled
+  Held
+  Cancelled
+  Extra
+  Rescheduled
+}
+
+enum AttendanceMark {
+  Present
+  Absent
+}
+
+enum MarksState {
+  Draft
+  Submitted
+  Released
+}
+
+enum NotificationType {
+  ClassCancelled
+  ClassRescheduled
+  ExtraClass
+  RoomChange
+  LowAttendance
+  GradeReleased
+}
+
+enum ActorKind {
+  Teacher
+  Admin
+  Seed
+  System
+}
+
+// ---------- people (admin data) ----------
+
+/// Email on file per registration number. Used for Google sign-in matching and the
+/// backup code. Emails are stored lower-case (check constraint).
+model Contact {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  regNo     String   @unique
+  email     String   @unique
+  phone     String?
+  student   Student?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+}
+
+model Student {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  regNo      String   @unique
+  contact    Contact  @relation(fields: [regNo], references: [regNo], onUpdate: Cascade)
+  name       String
+  branch     String
+  semester   Int
+  /// Path inside Supabase Storage; the API hands out signed URLs.
+  photoPath  String?
+  /// Supabase auth.users id, linked on first sign-in.
+  authUserId String?  @unique @db.Uuid
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @db.Timestamptz(3)
+
+  enrollments     Enrollment[]
+  attendance      AttendanceRecord[]
+  labRecords      LabRecord[]
+  semesterResults SemesterResult[]
+  notifications   Notification[]
+  devices         Device[]
+}
+
+model Teacher {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  name       String
+  email      String   @unique
+  department String
+  authUserId String?  @unique @db.Uuid
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @db.Timestamptz(3)
+
+  slots           TimetableSlot[]
+  sessions        ClassSession[]
+  attendanceEdits AttendanceRecord[]
+  labRecordEdits  LabRecord[]
+  notifications   Notification[]
+  devices         Device[]
+  auditLogs       AuditLog[]
+  idempotencyKeys IdempotencyKey[]
+}
+
+/// College office staff who keep admin data and release marks. Web dashboard only.
+model Admin {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  name       String
+  email      String   @unique
+  authUserId String?  @unique @db.Uuid
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @db.Timestamptz(3)
+
+  auditLogs AuditLog[]
+}
+
+// ---------- teaching structure ----------
+
+model Subject {
+  id      String      @id @default(uuid(7)) @db.Uuid
+  code    String      @unique
+  name    String
+  type    SubjectType
+  credits Decimal     @db.Decimal(3, 1)
+
+  enrollments Enrollment[]
+  slots       TimetableSlot[]
+  sessions    ClassSession[]
+  syllabus    SyllabusItem[]
+}
+
+/// A class section, or a lab batch inside one (parentSectionId points at the class).
+model Section {
+  id              String      @id @default(uuid(7)) @db.Uuid
+  name            String      @unique
+  type            SectionType
+  strength        Int
+  parentSectionId String?     @db.Uuid
+  parent          Section?    @relation("LabBatches", fields: [parentSectionId], references: [id])
+  labBatches      Section[]   @relation("LabBatches")
+
+  enrollments Enrollment[]
+  slots       TimetableSlot[]
+  sessions    ClassSession[]
+
+  @@index([parentSectionId])
+}
+
+/// Which section (class or lab batch) a student takes a subject in, per semester.
+model Enrollment {
+  id        String  @id @default(uuid(7)) @db.Uuid
+  studentId String  @db.Uuid
+  student   Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  sectionId String  @db.Uuid
+  section   Section @relation(fields: [sectionId], references: [id])
+  subjectId String  @db.Uuid
+  subject   Subject @relation(fields: [subjectId], references: [id])
+  semester  Int
+  marks     Marks?
+
+  @@unique([studentId, subjectId, semester])
+  @@index([sectionId, subjectId])
+  @@index([subjectId])
+}
+
+/// Weekly timetable entry. weekday 1 = Monday ... 7 = Sunday. A lab spans 3 periods.
+model TimetableSlot {
+  id        String  @id @default(uuid(7)) @db.Uuid
+  weekday   Int
+  period    Int
+  periods   Int     @default(1)
+  room      String
+  teacherId String  @db.Uuid
+  teacher   Teacher @relation(fields: [teacherId], references: [id])
+  sectionId String  @db.Uuid
+  section   Section @relation(fields: [sectionId], references: [id])
+  subjectId String  @db.Uuid
+  subject   Subject @relation(fields: [subjectId], references: [id])
+
+  sessions ClassSession[]
+
+  @@index([teacherId])
+  @@index([sectionId])
+  @@index([subjectId])
+}
+
+/// One class on one date. Copies subject, section, teacher, period and room from its slot,
+/// because extra classes have no slot and reschedules and room changes can differ from it.
+model ClassSession {
+  id                 String         @id @default(uuid(7)) @db.Uuid
+  date               DateTime       @db.Date
+  period             Int
+  periods            Int            @default(1)
+  room               String
+  status             SessionStatus  @default(Scheduled)
+  slotId             String?        @db.Uuid
+  slot               TimetableSlot? @relation(fields: [slotId], references: [id])
+  subjectId          String         @db.Uuid
+  subject            Subject        @relation(fields: [subjectId], references: [id])
+  sectionId          String         @db.Uuid
+  section            Section        @relation(fields: [sectionId], references: [id])
+  teacherId          String         @db.Uuid
+  teacher            Teacher        @relation(fields: [teacherId], references: [id])
+  /// Set on the new session created by a reschedule; the old one gets status Rescheduled.
+  movedFromSessionId String?        @unique @db.Uuid
+  movedFrom          ClassSession?  @relation("Reschedule", fields: [movedFromSessionId], references: [id])
+  movedTo            ClassSession?  @relation("Reschedule")
+  createdAt          DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime       @updatedAt @db.Timestamptz(3)
+
+  attendance AttendanceRecord[]
+  labRecords LabRecord[]
+
+  @@unique([slotId, date])
+  @@index([sectionId, date])
+  @@index([teacherId, date])
+  @@index([subjectId, sectionId])
+}
+
+// ---------- attendance and lab records (rule 1: per session, never totals) ----------
+
+model AttendanceRecord {
+  id          String         @id @default(uuid(7)) @db.Uuid
+  sessionId   String         @db.Uuid
+  session     ClassSession   @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  studentId   String         @db.Uuid
+  student     Student        @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  status      AttendanceMark
+  /// Null when written by the seed or an admin.
+  updatedById String?        @db.Uuid
+  updatedBy   Teacher?       @relation(fields: [updatedById], references: [id])
+  updatedAt   DateTime       @default(now()) @updatedAt @db.Timestamptz(3)
+
+  @@unique([sessionId, studentId])
+  @@index([studentId])
+  @@index([updatedById])
+}
+
+model LabRecord {
+  id          String       @id @default(uuid(7)) @db.Uuid
+  sessionId   String       @db.Uuid
+  session     ClassSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  studentId   String       @db.Uuid
+  student     Student      @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  submitted   Boolean
+  updatedById String?      @db.Uuid
+  updatedBy   Teacher?     @relation(fields: [updatedById], references: [id])
+  updatedAt   DateTime     @default(now()) @updatedAt @db.Timestamptz(3)
+
+  @@unique([sessionId, studentId])
+  @@index([studentId])
+  @@index([updatedById])
+}
+
+// ---------- marks and results ----------
+
+/// One marks row per enrollment. components holds the parts for the subject type
+/// (theory: mid, end, ta; lab: dayToDay, finalTest; ...). grade uses the shared spellings
+/// (O, A+, A, B+, B, C, F, Ab). Students only ever see state = Released (rule 7).
+model Marks {
+  id           String     @id @default(uuid(7)) @db.Uuid
+  enrollmentId String     @unique @db.Uuid
+  enrollment   Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  components   Json
+  total        Decimal?   @db.Decimal(5, 2)
+  grade        String?
+  state        MarksState @default(Draft)
+  submittedAt  DateTime?  @db.Timestamptz(3)
+  releasedAt   DateTime?  @db.Timestamptz(3)
+  updatedAt    DateTime   @updatedAt @db.Timestamptz(3)
+}
+
+/// Totals of a finished past semester, entered by admin (for CGPA).
+model SemesterResult {
+  id           String  @id @default(uuid(7)) @db.Uuid
+  studentId    String  @db.Uuid
+  student      Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  semester     Int
+  credits      Decimal @db.Decimal(5, 1)
+  creditPoints Decimal @db.Decimal(7, 2)
+  sgpa         Decimal @db.Decimal(4, 2)
+
+  @@unique([studentId, semester])
+}
+
+model SyllabusItem {
+  id           String  @id @default(uuid(7)) @db.Uuid
+  subjectId    String  @db.Uuid
+  subject      Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  module       Int
+  topic        String
+  isExperiment Boolean @default(false)
+  order        Int
+
+  @@unique([subjectId, order])
+}
+
+// ---------- notifications, devices, audit, idempotency ----------
+
+/// Goes to exactly one student or one teacher (check constraint).
+model Notification {
+  id        String           @id @default(uuid(7)) @db.Uuid
+  studentId String?          @db.Uuid
+  student   Student?         @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  teacherId String?          @db.Uuid
+  teacher   Teacher?         @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  type      NotificationType
+  title     String
+  body      String
+  /// Extra ids for the app to open the right screen (sessionId, subjectId).
+  data      Json?
+  createdAt DateTime         @default(now()) @db.Timestamptz(3)
+  readAt    DateTime?        @db.Timestamptz(3)
+
+  @@index([studentId, createdAt])
+  @@index([teacherId, createdAt])
+}
+
+/// Expo push token of one student's or one teacher's phone (check constraint).
+model Device {
+  id            String   @id @default(uuid(7)) @db.Uuid
+  studentId     String?  @db.Uuid
+  student       Student? @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  teacherId     String?  @db.Uuid
+  teacher       Teacher? @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  expoPushToken String   @unique
+  createdAt     DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([studentId])
+  @@index([teacherId])
+}
+
+/// Every attendance edit (rule 5) and other admin-data changes. Append only.
+model AuditLog {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  actorKind      ActorKind
+  actorTeacherId String?   @db.Uuid
+  actorTeacher   Teacher?  @relation(fields: [actorTeacherId], references: [id])
+  actorAdminId   String?   @db.Uuid
+  actorAdmin     Admin?    @relation(fields: [actorAdminId], references: [id])
+  entity         String
+  entityId       String    @db.Uuid
+  before         Json?
+  after          Json?
+  createdAt      DateTime  @default(now()) @db.Timestamptz(3)
+
+  @@index([entity, entityId])
+  @@index([actorTeacherId, createdAt])
+  @@index([actorAdminId, createdAt])
+}
+
+/// Rule 6: a repeated key returns the first response instead of writing again.
+/// teacherId scopes the key so one teacher can never replay another's batch.
+model IdempotencyKey {
+  key         String   @id
+  teacherId   String?  @db.Uuid
+  teacher     Teacher? @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  requestHash String
+  response    Json
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([teacherId])
+}

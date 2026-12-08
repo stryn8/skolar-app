@@ -1,11 +1,18 @@
 {
   "permissions": {
     "deny": [
-      "Read(./.env)",
-      "Read(./.env.*)",
-      "Read(./**/.env)",
-      "Read(./**/.env.*)",
-      "Read(./**/service-account*.json)"
+  "Read(./.env)",
+  "Read(./**/.env)",
+  "Read(./**/.env.local)",
+  "Read(./**/.env.*.local)",
+  "Read(./**/.env.production)",
+  "Read(./**/.env.development)",
+  "Read(./**/service-account*.json)"
+]
+  },
+  "hooks": {
+    "Stop": [
+      { "hooks": [ { "type": "command", "command": "pnpm typecheck 1>&2 || exit 2" } ] }
     ]
   }
 }
