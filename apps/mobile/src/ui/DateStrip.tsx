@@ -3,7 +3,7 @@ import { addDaysIso, isoWeekday } from '@skolar/shared';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { formatDay } from '@/lib/format';
 import { colors, radii, spacing, touchTarget } from '@/theme';
-import { AppText } from '@/ui';
+import { AppText } from './AppText';
 
 const arrow = require('../../assets/icons/back.png');
 const NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];

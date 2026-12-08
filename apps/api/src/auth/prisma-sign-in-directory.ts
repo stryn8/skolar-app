@@ -8,9 +8,12 @@ export function prismaSignInDirectory(prisma: PrismaClient): SignInDirectory {
       const contact = await prisma.contact.findFirst({ where: { regNo, student: { isNot: null } }, select: { email: true } });
       return contact?.email ?? null;
     },
-    async teacherEmail(email) {
-      const teacher = await prisma.teacher.findUnique({ where: { email }, select: { email: true } });
-      return teacher?.email ?? null;
+    async staffEmail(email) {
+      const [teacher, admin] = await Promise.all([
+        prisma.teacher.findUnique({ where: { email }, select: { email: true } }),
+        prisma.admin.findUnique({ where: { email }, select: { email: true } }),
+      ]);
+      return teacher?.email ?? admin?.email ?? null;
     },
   };
 }

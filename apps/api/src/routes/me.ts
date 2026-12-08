@@ -7,15 +7,13 @@ export function meRouter(deps: AuthDeps): Router {
   const router = Router();
   router.get('/me', authenticate(deps), (req, res) => {
     const me = authOf(req);
+    const emailHint = maskEmail(me.email);
     const body: MeResponse =
       me.role === 'student'
-        ? {
-            role: 'student',
-            name: me.name,
-            emailHint: maskEmail(me.email),
-            student: { regNo: me.regNo, branch: me.branch, semester: me.semester },
-          }
-        : { role: 'teacher', name: me.name, emailHint: maskEmail(me.email), teacher: { department: me.department } };
+        ? { role: 'student', name: me.name, emailHint, student: { regNo: me.regNo, branch: me.branch, semester: me.semester } }
+        : me.role === 'teacher'
+          ? { role: 'teacher', name: me.name, emailHint, teacher: { department: me.department } }
+          : { role: 'admin', name: me.name, emailHint };
     res.json(meResponseSchema.parse(body));
   });
   return router;

@@ -8,13 +8,15 @@ import { z } from 'zod';
 import { MemoryIdentityStore, fakeCodeDeps } from './helpers/auth.js';
 import { MemoryAttendanceStore } from './helpers/attendance.js';
 import { MemoryTeachingStore } from './helpers/teaching.js';
+import { MemoryAcademicStore } from './helpers/academics.js';
+import { MemoryAdminStore } from './helpers/admin.js';
 
 const app = createApp({
   verifyToken: async () => {
     throw new HttpError(401, 'unauthorized', 'Sign in to continue.');
   },
   identities: new MemoryIdentityStore([]),
-  ...fakeCodeDeps(), attendance: new MemoryAttendanceStore(), teaching: new MemoryTeachingStore(),
+  ...fakeCodeDeps(), attendance: new MemoryAttendanceStore(), teaching: new MemoryTeachingStore(), academics: new MemoryAcademicStore(), admin: new MemoryAdminStore(),
 });
 
 describe('API skeleton', () => {

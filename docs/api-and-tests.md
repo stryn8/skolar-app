@@ -20,12 +20,14 @@ Sign-in itself happens in the app with Supabase Auth (Google). The API only hand
 | GET /attendance/summary | Student | Per-subject percentage, zone, skip numbers, overall. |
 | GET /attendance/subjects/:subjectId | Student | Session-by-session list behind one percentage. |
 | GET /subjects/:id/syllabus | Student, Teacher | Modules, topics, experiments. |
+| GET /marks | Teacher | Own subjects with how many marks are Draft, Submitted and Released. |
+| GET /marks/:subjectId | Teacher (teaches it) | Marks sheet for own classes: parts, each student's marks, total and grade. |
 | PUT /marks/:subjectId | Teacher | Save raw marks (Draft). |
 | POST /marks/:subjectId/submit | Teacher | Send marks for release. |
 | GET /grades | Student | Released grades, SGPA, CGPA. |
 | GET /notifications | Student, Teacher | Notification history. |
 | POST /devices | Student, Teacher | Register an Expo push token. |
-Admin endpoints (students, teachers, subjects, sections, rooms, timetable, syllabus, marks release) come later with the admin dashboard; for the prototype, the seed script fills the data and a script can move marks to Released.
+Admin endpoints (role Admin): GET /admin/overview, GET /admin/marks/pending, POST /admin/marks/:subjectId/release, GET /admin/students, GET /admin/teachers, GET /admin/subjects. Editing admin data (students, sections, rooms, timetable, syllabus) comes later; for the prototype the seed script fills it.
 
 ## 2. Notification events
 Class cancelled, rescheduled, extra class, room change (to the section or lab batch); low attendance (to the student, when a subject crosses below 75% or 65%); grade released (to students of the subject).

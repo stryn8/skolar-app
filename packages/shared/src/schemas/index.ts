@@ -20,3 +20,5 @@ export * from './me';
 export * from './auth-code';
 export * from './attendance-summary';
 export * from './sessions';
+export * from './academics';
+export * from './admin';

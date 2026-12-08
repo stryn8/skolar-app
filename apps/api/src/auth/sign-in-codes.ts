@@ -12,10 +12,11 @@ export interface CodeService {
   verifyCode(email: string, code: string): Promise<SessionResponse | null>;
 }
 
-/** Where the code goes: the email on file for a reg no (students) or a teacher email. */
+/** Where the code goes: the email on file for a reg no (students), or a teacher or admin email. */
 export interface SignInDirectory {
   emailForRegNo(regNo: string): Promise<string | null>;
-  teacherEmail(email: string): Promise<string | null>;
+  /** The email if a teacher or admin has it on file. */
+  staffEmail(email: string): Promise<string | null>;
 }
 
 export function supabaseCodeService(): CodeService {

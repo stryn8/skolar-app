@@ -19,11 +19,12 @@ import { ApiError, NetworkError, api } from '@/lib/api';
 import { supabase } from '@/lib/supabase';
 import { useSession } from './session';
 
-export type SignInErrorKind = 'notRegistered' | 'playServices' | 'network' | 'wrongCode' | 'tooMany' | 'failed';
+export type SignInErrorKind = 'notRegistered' | 'webOnly' | 'playServices' | 'network' | 'wrongCode' | 'tooMany' | 'failed';
 
 const MESSAGES: Record<SignInErrorKind, string> = {
   notRegistered:
     'This Google account is not registered with Skolar. Use the account your college gave the admin, or sign in with your registration number.',
+  webOnly: 'This is an admin account. Admins use the Skolar web dashboard, not the app.',
   playServices: 'Google Play services are missing or out of date on this phone.',
   network: 'Cannot reach Skolar. Check your connection and try again.',
   wrongCode: 'That code is wrong or has expired.',
@@ -46,6 +47,7 @@ async function finish(): Promise<MeResponse> {
     return await useSession.getState().completeSignIn();
   } catch (error) {
     await useSession.getState().signOut();
+    if (error instanceof ApiError && error.code === 'web_only') throw new SignInError('webOnly');
     if (error instanceof ApiError && error.status === 403) throw new SignInError('notRegistered');
     if (error instanceof NetworkError) throw new SignInError('network');
     throw new SignInError('failed');

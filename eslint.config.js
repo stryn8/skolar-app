@@ -9,6 +9,8 @@ export default tseslint.config(
       '**/dist/**',
       '**/coverage/**',
       '**/.expo/**',
+      '**/.next/**',
+      'apps/admin/next-env.d.ts',
       'apps/mobile/android/**',
       'apps/mobile/ios/**',
       'apps/api/src/generated/**',

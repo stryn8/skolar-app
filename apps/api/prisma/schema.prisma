@@ -120,6 +120,18 @@ model Teacher {
   idempotencyKeys IdempotencyKey[]
 }
 
+/// College office staff who keep admin data and release marks. Web dashboard only.
+model Admin {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  name       String
+  email      String   @unique
+  authUserId String?  @unique @db.Uuid
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @db.Timestamptz(3)
+
+  auditLogs AuditLog[]
+}
+
 // ---------- teaching structure ----------
 
 model Subject {
@@ -343,6 +355,8 @@ model AuditLog {
   actorKind      ActorKind
   actorTeacherId String?   @db.Uuid
   actorTeacher   Teacher?  @relation(fields: [actorTeacherId], references: [id])
+  actorAdminId   String?   @db.Uuid
+  actorAdmin     Admin?    @relation(fields: [actorAdminId], references: [id])
   entity         String
   entityId       String    @db.Uuid
   before         Json?
@@ -351,6 +365,7 @@ model AuditLog {
 
   @@index([entity, entityId])
   @@index([actorTeacherId, createdAt])
+  @@index([actorAdminId, createdAt])
 }
 
 /// Rule 6: a repeated key returns the first response instead of writing again.

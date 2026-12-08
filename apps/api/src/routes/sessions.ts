@@ -54,6 +54,7 @@ export function sessionsRouter(deps: AuthDeps & TeachingDeps): Router {
   const listOn = (date: string) =>
     async (req: Request) => {
       const me = authOf(req);
+      if (me.role === 'admin') throw new HttpError(403, 'forbidden', 'You do not have access to this.');
       const sessions =
         me.role === 'teacher'
           ? await teacherSessionsOn(deps.teaching, me.teacherId, date)

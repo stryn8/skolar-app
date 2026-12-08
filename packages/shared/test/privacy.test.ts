@@ -35,6 +35,10 @@ describe('meResponseSchema', () => {
     ).toBe('teacher');
   });
   it('rejects an unknown role', () => {
-    expect(() => meResponseSchema.parse({ role: 'admin', name: 'x', emailHint: 'x' })).toThrow();
+    expect(() => meResponseSchema.parse({ role: 'hod', name: 'x', emailHint: 'x' })).toThrow();
+  });
+
+  it('accepts an admin (web dashboard)', () => {
+    expect(meResponseSchema.parse({ role: 'admin', name: 'x', emailHint: 'x' })).toEqual({ role: 'admin', name: 'x', emailHint: 'x' });
   });
 });

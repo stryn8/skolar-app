@@ -6,7 +6,7 @@ export function formatPercent(percent: number | null): string {
 }
 
 export function plural(n: number, word: string): string {
-  return `${n} ${word}${n === 1 ? '' : 'es'}`;
+  return `${n} ${word}${n === 1 ? '' : /(s|x|ch|sh)$/.test(word) ? 'es' : 's'}`;
 }
 
 /** "Mon, 7 Dec" from YYYY-MM-DD (read as a calendar date, not a time). */

@@ -26,7 +26,7 @@ export interface Cached<T> {
   offlineSince: number | null;
 }
 
-async function cached<T>(key: string, path: string, schema: z.ZodType<T>): Promise<Cached<T>> {
+export async function cached<T>(key: string, path: string, schema: z.ZodType<T>): Promise<Cached<T>> {
   try {
     const value = await api(path, { schema });
     await writeCache(key, value);

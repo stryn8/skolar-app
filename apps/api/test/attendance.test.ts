@@ -6,6 +6,8 @@ import { createApp } from '../src/app.js';
 import type { EnrolledSubject, StudentSession } from '../src/attendance/store.js';
 import { MemoryAttendanceStore } from './helpers/attendance.js';
 import { MemoryTeachingStore } from './helpers/teaching.js';
+import { MemoryAcademicStore } from './helpers/academics.js';
+import { MemoryAdminStore } from './helpers/admin.js';
 import {
   MemoryIdentityStore,
   demoStudent,
@@ -79,7 +81,7 @@ beforeEach(() => {
     identities: new MemoryIdentityStore([demoStudent(), demoTeacher(), other]),
     ...fakeCodeDeps(),
     attendance,
-    teaching: new MemoryTeachingStore(),
+    teaching: new MemoryTeachingStore(), academics: new MemoryAcademicStore(), admin: new MemoryAdminStore(),
   });
 });
 

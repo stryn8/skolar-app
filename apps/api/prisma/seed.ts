@@ -5,7 +5,8 @@
 //   two weeks stay Scheduled.
 // - Runs in one transaction. Wipes every app table, then keeps sign-in links (authUserId)
 //   and push tokens by email, so reseeding does not sign anyone out.
-// - The demo Gmail addresses come only from .env (DEMO_STUDENT_EMAIL, DEMO_TEACHER_EMAIL).
+// - The demo Gmail addresses come only from .env (DEMO_STUDENT_EMAIL, DEMO_TEACHER_EMAIL,
+//   and DEMO_ADMIN_EMAIL for the web dashboard; without it the seed adds no admin).
 import '../src/load-env.js';
 import {
   attendancePercent,
@@ -22,6 +23,7 @@ import {
 } from '@skolar/shared';
 import type { Prisma } from '../src/generated/prisma/client.js';
 import { prisma } from '../src/lib/prisma.js';
+import { when as sessionLabel } from '../src/teaching/service.js';
 import { requireEnv } from '../src/load-env.js';
 import {
   BATCHES,
@@ -59,23 +61,24 @@ import {
 
 const demoStudentEmail = requireEnv('DEMO_STUDENT_EMAIL').trim().toLowerCase();
 const demoTeacherEmail = requireEnv('DEMO_TEACHER_EMAIL').trim().toLowerCase();
-if (demoStudentEmail === demoTeacherEmail) {
-  throw new Error('DEMO_STUDENT_EMAIL and DEMO_TEACHER_EMAIL must be different.');
+const demoAdminEmail = process.env.DEMO_ADMIN_EMAIL?.trim().toLowerCase() || null;
+if (new Set([demoStudentEmail, demoTeacherEmail, demoAdminEmail ?? '']).size !== 3) {
+  throw new Error('DEMO_STUDENT_EMAIL, DEMO_TEACHER_EMAIL and DEMO_ADMIN_EMAIL must all be different.');
 }
+const demoAdminId = sid('admin:demo');
 
 const rng = makeRng(SEED_RANDOM);
 const today = todayInIndia();
 const yesterday = addDays(today, -1);
 const semesterStart = addDays(today, 1 - isoWeekday(today) - 7 * WEEKS_OF_HISTORY);
 const lastDay = addDays(today, DAYS_AHEAD);
-const WEEKDAY = ['', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 function when(date: Date, period: number, extraMinutes = 0): Date {
   const [hh, mm] = must(PERIOD_START[period], `period ${period}`);
   return atIndiaTime(date, hh, mm + extraMinutes);
 }
 function label(date: Date, period: number): string {
-  return `${WEEKDAY[isoWeekday(date)]} ${ymd(date)}, P${period}`;
+  return sessionLabel(ymd(date), period);
 }
 
 // ---------------------------------------------------------------- people and structure
@@ -338,6 +341,7 @@ const MARKS_STATE: Partial<Record<SubjectCode, 'Draft' | 'Submitted' | 'Released
   DM701: 'Released',
   DM711: 'Released',
   DM702: 'Submitted',
+  DM712: 'Submitted',
   DM703: 'Draft',
 };
 const marks: Prisma.MarksCreateManyInput[] = [];
@@ -486,7 +490,7 @@ const notifications: Prisma.NotificationCreateManyInput[] = [
 const APP_TABLES = [
   'AuditLog', 'IdempotencyKey', 'Device', 'Notification', 'AttendanceRecord', 'LabRecord', 'Marks',
   'SemesterResult', 'SyllabusItem', 'ClassSession', 'TimetableSlot', 'Enrollment', 'Section', 'Subject',
-  'Student', 'Teacher', 'Contact',
+  'Student', 'Teacher', 'Admin', 'Contact',
 ];
 
 const sessionInput = (s: SessionRow): Prisma.ClassSessionCreateManyInput => ({
@@ -511,7 +515,9 @@ const kept = await prisma.$transaction(
       select c.email, s."authUserId"::text as auth from "Student" s join "Contact" c on c."regNo" = s."regNo"
         where s."authUserId" is not null
       union all
-      select email, "authUserId"::text from "Teacher" where "authUserId" is not null`;
+      select email, "authUserId"::text from "Teacher" where "authUserId" is not null
+      union all
+      select email, "authUserId"::text from "Admin" where "authUserId" is not null`;
     const devices = await tx.$queryRaw<{ email: string; token: string }[]>`
       select coalesce(c.email, t.email) as email, d."expoPushToken" as token
       from "Device" d
@@ -525,6 +531,7 @@ const kept = await prisma.$transaction(
       data: students.map((s) => ({ id: s.id, regNo: s.regNo, name: s.name, branch: BRANCH, semester: SEMESTER })),
     });
     await tx.teacher.createMany({ data: teachers.map((t) => ({ id: t.id, name: t.name, email: t.email, department: BRANCH })) });
+    if (demoAdminEmail) await tx.admin.create({ data: { id: demoAdminId, name: 'Demo Admin', email: demoAdminEmail } });
     await tx.subject.createMany({ data: subjects.map((s) => ({ id: s.id, code: s.code, name: s.name, type: s.type, credits: s.credits })) });
     await tx.section.create({ data: { id: classSectionId, name: CLASS_SECTION, type: 'class', strength: students.length } });
     await tx.section.createMany({
@@ -595,6 +602,7 @@ const kept = await prisma.$transaction(
       const te = teachers.find((t) => t.email === link.email);
       if (st) await tx.student.update({ where: { id: st.id }, data: { authUserId: link.auth } });
       else if (te) await tx.teacher.update({ where: { id: te.id }, data: { authUserId: link.auth } });
+      else if (demoAdminEmail && link.email === demoAdminEmail) await tx.admin.update({ where: { id: demoAdminId }, data: { authUserId: link.auth } });
       else continue;
       relinked++;
     }
@@ -617,6 +625,7 @@ const counts = {
   Contact: await prisma.contact.count(),
   Student: await prisma.student.count(),
   Teacher: await prisma.teacher.count(),
+  Admin: await prisma.admin.count(),
   Subject: await prisma.subject.count(),
   Section: await prisma.section.count(),
   Enrollment: await prisma.enrollment.count(),
@@ -635,6 +644,7 @@ const statusCounts = await prisma.classSession.groupBy({ by: ['status'], _count:
 
 console.log(`Seeded for ${ymd(today)} (India). Semester started ${ymd(semesterStart)}; Scheduled up to ${ymd(lastDay)}.`);
 console.log(`Demo student ${demoStudent.regNo} <${maskEmail(demoStudentEmail)}>, demo teacher <${maskEmail(demoTeacherEmail)}>.`);
+console.log(demoAdminEmail ? `Demo admin <${maskEmail(demoAdminEmail)}>.` : 'No DEMO_ADMIN_EMAIL in .env: no admin added, so nobody can sign in to the dashboard.');
 console.log(`Kept ${kept.relinked} sign-in link(s) and ${kept.restoredDevices} push token(s).`);
 console.log('Rows:', JSON.stringify(counts));
 console.log('Sessions by status:', statusCounts.map((s) => `${s.status} ${s._count}`).join(', '));

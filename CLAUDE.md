@@ -16,7 +16,7 @@ Status: prototype with dummy data, built for a pitch and the Project-I viva. The
 - `apps/mobile`: Expo SDK 58, React Native, TypeScript, Expo Router, expo-sqlite, TanStack Query, Zustand, react-native-gesture-handler 3, Reanimated, expo-notifications, supabase-js (auth only)
 - `apps/api`: Node 24, Express 5, TypeScript (ESM), Zod, Prisma ORM 7, jose (JWT check)
 - `packages/shared`: types, Zod schemas shared with the app, and pure calculators (zones, skip, grades, SGPA/CGPA)
-- `apps/admin`: Next.js admin dashboard. Not part of the prototype: dummy data comes from the seed script.
+- `apps/admin`: Next.js 16 admin dashboard (overview, marks release, read-only lists of students, teachers and subjects). Signs in with the email code, calls only the Express API (`/api/*` rewrite) with the admin's token. Admin rows live in the `Admin` table; other admin data still comes from the seed script.
 
 ## Commands (create these scripts in step 1 and keep them working)
 - Install: `pnpm install`
@@ -24,6 +24,7 @@ Status: prototype with dummy data, built for a pitch and the Project-I viva. The
 - Typecheck: `pnpm typecheck`
 - Lint: `pnpm lint`
 - API dev server: `pnpm --filter api dev`
+- Admin dashboard: `pnpm --filter admin dev` (http://localhost:3002; needs the API running)
 - Database: `pnpm --filter api db:migrate` (prisma migrate dev), `pnpm --filter api db:seed`
 - Android dev build on the emulator: `pnpm --filter mobile android` (runs `npx expo run:android`)
 Before saying a task is done: run typecheck and the tests for the packages you touched, and say what you ran.

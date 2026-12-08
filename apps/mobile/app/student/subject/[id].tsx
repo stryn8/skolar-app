@@ -8,20 +8,20 @@ import { useAttendanceSummary, useSubjectAttendance } from '@/api/attendance';
 import { monthOfIso, monthRange, todayIso, type MonthIndex } from '@/lib/calendar';
 import { eligibilityNote, formatDay } from '@/lib/format';
 import { borders, colors, radii, spacing } from '@/theme';
-import { Advice, AppText, BackHeader, LoadError, Loading, MonthCalendar, Ring, toast } from '@/ui';
+import { Advice, AppText, BackHeader, LoadError, Loading, MonthCalendar, OfflineNote, Ring, toast } from '@/ui';
 
 export default function SubjectDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
   const detail = useSubjectAttendance(id);
   // The name is already known from the dashboard, so the header shows at once.
-  const fromSummary = useAttendanceSummary().data?.subjects.find((s) => s.subjectId === id);
-  const subject = detail.data?.subject ?? fromSummary;
+  const fromSummary = useAttendanceSummary().data?.value.subjects.find((s) => s.subjectId === id);
+  const subject = detail.data?.value.subject ?? fromSummary;
   const [refreshing, setRefreshing] = useState(false);
   const [pickedMonth, setPickedMonth] = useState<MonthIndex | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
 
-  const sessions = useMemo(() => detail.data?.sessions ?? [], [detail.data]);
+  const sessions = useMemo(() => detail.data?.value.sessions ?? [], [detail.data]);
   const today = todayIso();
   const range = monthRange(sessions, today);
   // Opens on the month of the latest class up to today (sessions come newest first).
@@ -74,6 +74,7 @@ export default function SubjectDetailScreen() {
           <AppText variant="small" tone="muted">
             Tap a date to see its classes. Cancelled and moved classes are not counted.
           </AppText>
+          <OfflineNote since={detail.data?.offlineSince} what="classes" />
         </View>
 
         {detail.isPending ? <Loading message="Loading the classes…" /> : null}

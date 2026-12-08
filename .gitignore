@@ -11,5 +11,8 @@ apps/mobile/android/
 apps/mobile/ios/
 .expo/
 dist/
+.next/
+apps/admin/next-env.d.ts
 coverage/
 .idea/
+*.tsbuildinfo

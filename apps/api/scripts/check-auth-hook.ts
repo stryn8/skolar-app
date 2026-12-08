@@ -8,11 +8,13 @@ import { prisma } from '../src/lib/prisma.js';
 const ROLLBACK = Symbol('rollback');
 const studentEmail = 'hook-check-student@example.com';
 const teacherEmail = 'hook-check-teacher@example.com';
+const adminEmail = 'hook-check-admin@example.com';
 
 type Case = { label: string; email: string | null; allow: boolean };
 const cases: Case[] = [
   { label: 'student email on file', email: studentEmail, allow: true },
   { label: 'teacher email on file', email: teacherEmail, allow: true },
+  { label: 'admin email on file', email: adminEmail, allow: true },
   { label: 'same email, other case and spaces', email: '  Hook-Check-Student@Example.com ', allow: true },
   { label: 'unknown email', email: 'nobody-hook-check@example.com', allow: false },
   { label: 'no email at all', email: null, allow: false },
@@ -24,6 +26,7 @@ try {
   await prisma.$transaction(async (tx) => {
     await tx.contact.create({ data: { regNo: 'HOOKCHECK01', email: studentEmail } });
     await tx.teacher.create({ data: { name: 'Hook Check', email: teacherEmail, department: 'Test' } });
+    await tx.admin.create({ data: { name: 'Hook Check', email: adminEmail } });
 
     const privileges = await tx.$queryRaw<{ anon: boolean; authed: boolean; auth_admin: boolean }[]>`
       select has_function_privilege('anon', 'public.hook_before_user_created(jsonb)', 'execute') as anon,

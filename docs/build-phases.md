@@ -77,7 +77,12 @@ Needs: Google OAuth client IDs, Supabase Google provider, Resend SMTP.
 - [x] 7d. Offline outbox and sync (T4): marks and unsent batches live in expo-sqlite; one sync at a time, oldest first, retry with backoff, "Pending sync" until the server confirms. Checked on the emulator with Wi-Fi and data off, then back on. Local data is cleared on sign-out.
 
 ## Phase 8. Labs, syllabus, grades, notifications
-- [ ] 8a. Submissions tab. 8b. Syllabus. 8c. Grades with rings and SGPA/CGPA (T10). 8d. Push notifications (needs Expo + Firebase).
+- [x] 8a. Submissions tab. 8b. Syllabus (students and teachers). 8c. Grades with rings and SGPA/CGPA (T10).
+- [x] 8e. Admin dashboard (apps/admin, 2026-12-08): overview, marks release, read-only students, teachers and subjects. Real `Admin` role, email-code sign-in.
+- [x] 8f. Teacher marks entry (2026-12-08): Profile > Enter marks lists the teacher's subjects (`GET /marks`); the marks sheet (`GET /marks/:subjectId`) shows each student's total and grade, worked out with the shared rules; saving is `PUT /marks/:subjectId` (Draft); "Send for release" is `POST /marks/:subjectId/submit`. Marks entry needs a connection.
+- [x] 8g. Student screens work offline (2026-12-08): the attendance summary and subject screens keep a copy in expo-sqlite and show "Offline. Showing the ... saved at ..." when the server cannot be reached.
+- [~] 8d. Notifications: the in-app list and the Notification rows are done. Push to the phone (Expo + Firebase, FCM V1 key) is left for later, as the owner decided on 2026-12-08.
 
 ## Phase 9. Deploy and demo
-- [ ] 9a. API on Render. 9b. Demo checklist run end to end.
+- [~] 9a. API on Render. `render.yaml` (Blueprint) is ready: free web service, Singapore, health check `/health`, secrets typed in on Render. Needs from owner: push the branch to GitHub, create the Blueprint on Render, enter the secrets, then set `EXPO_PUBLIC_API_URL` in `apps/mobile/.env` and `API_URL` in `apps/admin/.env.local` to the Render URL.
+- [ ] 9b. Demo checklist run end to end: `docs/demo-checklist.md`.

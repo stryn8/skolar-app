@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -27,7 +28,10 @@ export default function TeacherProfile() {
             ['Email', me.emailHint],
           ]}
         />
-        <Button variant="secondary" label="Sign out" onPress={signOut} />
+        <View style={styles.actions}>
+          <Button label="Enter marks" onPress={() => router.push('/teacher/marks')} />
+          <Button variant="secondary" label="Sign out" onPress={signOut} />
+        </View>
       </ScrollView>
       <Sheet visible={confirm} title="Sign out with unsent attendance?" onClose={() => setConfirm(false)}>
         <AppText>

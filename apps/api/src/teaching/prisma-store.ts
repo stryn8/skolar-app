@@ -1,5 +1,6 @@
 import type { Prisma, PrismaClient } from '../generated/prisma/client.js';
-import type { SessionRow, SlotRow, TeachingStore } from './store.js';
+import type { Pusher } from '../push/expo.js';
+import type { NotificationInput, SessionRow, SlotRow, TeachingStore } from './store.js';
 
 type Db = PrismaClient | Prisma.TransactionClient;
 
@@ -27,7 +28,11 @@ function toRow(r: Prisma.ClassSessionGetPayload<{ select: typeof sessionSelect }
 /** Json columns: a missing before/after is left empty rather than stored as JSON null. */
 const json = (v: unknown) => (v === null || v === undefined ? undefined : (v as Prisma.InputJsonValue));
 
-export function prismaTeachingStore(db: Db, inTransaction = false): TeachingStore {
+/**
+ * @param push sends notifications to phones once the transaction that saved them has committed.
+ * @param pending set inside a transaction: notifications wait here until the commit.
+ */
+export function prismaTeachingStore(db: Db, push?: Pusher, pending?: NotificationInput[]): TeachingStore {
   const store: TeachingStore = {
     async session(id) {
       const r = await db.classSession.findUnique({ where: { id }, select: sessionSelect });
@@ -144,6 +149,8 @@ export function prismaTeachingStore(db: Db, inTransaction = false): TeachingStor
     async notify(rows) {
       if (rows.length === 0) return;
       await db.notification.createMany({ data: rows });
+      if (pending) pending.push(...rows);
+      else void push?.(rows);
     },
 
     async findKey(key) {
@@ -158,8 +165,11 @@ export function prismaTeachingStore(db: Db, inTransaction = false): TeachingStor
     },
 
     async transaction(fn) {
-      if (inTransaction) return fn(store);
-      return (db as PrismaClient).$transaction((tx) => fn(prismaTeachingStore(tx, true)), { timeout: 20_000 });
+      if (pending) return fn(store);
+      const queued: NotificationInput[] = [];
+      const result = await (db as PrismaClient).$transaction((tx) => fn(prismaTeachingStore(tx, push, queued)), { timeout: 20_000 });
+      if (queued.length > 0) void push?.(queued);
+      return result;
     },
   };
   return store;

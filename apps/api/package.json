@@ -15,7 +15,8 @@
     "db:check": "tsx scripts/db-check.ts",
     "postinstall": "prisma generate",
     "db:check-hook": "tsx scripts/check-auth-hook.ts",
-    "db:seed": "tsx prisma/seed.ts"
+    "db:seed": "tsx prisma/seed.ts",
+    "marks:release": "tsx scripts/release-marks.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",

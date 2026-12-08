@@ -6,14 +6,14 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useNotifications } from '@/api/academics';
 import { sheetQuery, useClassesOn } from '@/api/teaching';
 import { useSession } from '@/auth/session';
 import { formatDay } from '@/lib/format';
 import { ClassCard, canOpenSheet } from '@/teacher/ClassCard';
 import { ChangeClassSheet, ExtraClassSheet, type ChangeMode } from '@/teacher/ChangeSheets';
-import { DateStrip } from '@/teacher/DateStrip';
 import { colors, spacing } from '@/theme';
-import { AppText, Avatar, Button, HomeHeader, LoadError, Loading, toast } from '@/ui';
+import { AppText, Avatar, BellButton, Button, DateStrip, HomeHeader, LoadError, Loading, toast } from '@/ui';
 
 export default function TeacherToday() {
   const insets = useSafeAreaInsets();
@@ -21,6 +21,7 @@ export default function TeacherToday() {
   const [picked, setPicked] = useState<string | null>(null);
   // "Today" comes from the server (India date) once known; the phone's guess until then.
   const today = useClassesOn(null).data?.value.today ?? todayInIndia();
+  const unread = useNotifications().data?.value.unread ?? 0;
   const date = picked ?? today;
   const day = useClassesOn(date);
   const [refreshing, setRefreshing] = useState(false);
@@ -49,7 +50,10 @@ export default function TeacherToday() {
       >
         <View style={styles.header}>
           <HomeHeader name={me.name} />
-          <Avatar name={me.name} onPress={() => router.push('/teacher/profile')} />
+          <View style={styles.headerButtons}>
+            <BellButton unread={unread} onPress={() => router.push('/teacher/notifications')} />
+            <Avatar name={me.name} onPress={() => router.push('/teacher/profile')} />
+          </View>
         </View>
 
         <View style={styles.tools}>
@@ -127,6 +131,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   page: { paddingHorizontal: spacing.page, gap: spacing.l },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
+  headerButtons: { flexDirection: 'row', gap: spacing.s },
   tools: { flexDirection: 'row', gap: spacing.m },
   titleBlock: { gap: spacing.xs, marginTop: spacing.s },
   list: { gap: spacing.m },

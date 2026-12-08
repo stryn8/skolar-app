@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
-export const ROLES = ['student', 'teacher'] as const;
+/** Admins sign in only to the web dashboard; the mobile app signs them straight out. */
+export const ROLES = ['student', 'teacher', 'admin'] as const;
 export const roleSchema = z.enum(ROLES);
 export type Role = z.infer<typeof roleSchema>;
 
@@ -24,6 +25,11 @@ export const meResponseSchema = z.discriminatedUnion('role', [
     teacher: z.object({
       department: z.string(),
     }),
+  }),
+  z.object({
+    role: z.literal('admin'),
+    name: z.string(),
+    emailHint: z.string(),
   }),
 ]);
 export type MeResponse = z.infer<typeof meResponseSchema>;

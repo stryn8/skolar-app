@@ -31,7 +31,12 @@ async function cachedMe(): Promise<MeResponse | null> {
   return parsed?.success ? parsed.data : null;
 }
 
-const fetchMe = () => api('/me', { schema: meResponseSchema });
+/** The app is for students and teachers; an admin account is refused here (web dashboard only). */
+async function fetchMe(): Promise<MeResponse> {
+  const me = await api('/me', { schema: meResponseSchema });
+  if (me.role === 'admin') throw new ApiError(403, 'web_only', 'Admins use the web dashboard.');
+  return me;
+}
 
 /** 401 or 403 from /me means this session must end (token revoked, email removed from admin data). */
 const mustSignOut = (error: unknown) => error instanceof ApiError && (error.status === 401 || error.status === 403);

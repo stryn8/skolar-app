@@ -1,13 +1,15 @@
 // Student dashboard (phase 6, port spec section 3): overall ring, subject chips and cards.
+// The bell opens notifications; Profile is a tab now.
 import type { SubjectAttendance } from '@skolar/shared';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useNotifications } from '@/api/academics';
 import { useAttendanceSummary } from '@/api/attendance';
 import { useSession } from '@/auth/session';
 import { borders, colors, radii, spacing } from '@/theme';
-import { AppText, Avatar, Chip, HomeHeader, LoadError, Loading, Ring, SubjectCard, toast } from '@/ui';
+import { AppText, BellButton, Chip, HomeHeader, LoadError, Loading, OfflineNote, Ring, SubjectCard, toast, useTabBarSpace } from '@/ui';
 
 const ALL = 'all';
 
@@ -16,18 +18,20 @@ export default function StudentDashboard() {
   const { height } = useWindowDimensions();
   const me = useSession((s) => s.me);
   const summary = useAttendanceSummary();
+  const notifications = useNotifications();
+  const tabSpace = useTabBarSpace();
   const [filter, setFilter] = useState<string>(ALL);
   const [refreshing, setRefreshing] = useState(false);
   if (me?.role !== 'student') return null;
 
-  const data = summary.data;
+  const data = summary.data?.value;
   const overallSize = Math.min(150, Math.round((2 * height) / 12.5));
   const subjectRing = Math.min(104, Math.round((2 * height) / 18));
   const shown: SubjectAttendance[] = (data?.subjects ?? []).filter((s) => filter === ALL || s.subjectId === filter);
 
   async function refresh() {
     setRefreshing(true);
-    const result = await summary.refetch();
+    const [result] = await Promise.all([summary.refetch(), notifications.refetch()]);
     setRefreshing(false);
     // With old figures still on screen, a failed refresh is a toast, not an error page.
     if (result.isError && data) toast('Could not refresh. Showing the last figures.', { tone: 'error' });
@@ -35,7 +39,7 @@ export default function StudentDashboard() {
 
   return (
     <ScrollView
-      contentContainerStyle={[styles.page, { paddingTop: insets.top + spacing.l, paddingBottom: insets.bottom + spacing.xxl }]}
+      contentContainerStyle={[styles.page, { paddingTop: insets.top + spacing.l, paddingBottom: tabSpace }]}
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
@@ -48,7 +52,7 @@ export default function StudentDashboard() {
     >
       <View style={styles.header}>
         <HomeHeader name={me.name} />
-        <Avatar name={me.name} onPress={() => router.push('/student/profile')} />
+        <BellButton unread={notifications.data?.value.unread ?? 0} onPress={() => router.push('/student/notifications')} />
       </View>
 
       <View style={styles.dashboard}>
@@ -67,6 +71,7 @@ export default function StudentDashboard() {
         </View>
         <Ring percent={data?.overall.percent ?? null} zone={data?.overall.zone ?? null} size={overallSize} stroke={6} label="Overall" />
       </View>
+      <OfflineNote since={summary.data?.offlineSince} what="attendance" />
 
       <AppText variant="title" style={styles.subjectsTitle} accessibilityRole="header">
         Subjects

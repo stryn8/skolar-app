@@ -1,4 +1,4 @@
-// Maps a verified Supabase user to a Student or Teacher row from admin data
+// Maps a verified Supabase user to a Student, Teacher or Admin row from admin data
 // (CLAUDE.md rule 3: roles come from admin data, never from the user).
 import { HttpError } from '../lib/http-error.js';
 import type { VerifiedUser } from './token.js';
@@ -21,13 +21,25 @@ export type Identity =
       email: string;
       name: string;
       department: string;
+    }
+  | {
+      role: 'admin';
+      adminId: string;
+      authUserId: string | null;
+      email: string;
+      name: string;
     };
+
+/** Row id of the identity, whichever table it lives in. */
+export function rowIdOf(identity: Identity): string {
+  return identity.role === 'student' ? identity.studentId : identity.role === 'teacher' ? identity.teacherId : identity.adminId;
+}
 
 /** What the API puts on `req.auth` after the token and admin-data checks. */
 export type AuthContext = Identity & { userId: string };
 
 export interface IdentityStore {
-  /** Every Student (through Contact) and Teacher row with this lower-case email. */
+  /** Every Student (through Contact), Teacher and Admin row with this lower-case email. */
   findByEmail(email: string): Promise<Identity[]>;
   /** Point the row at this Supabase user, clearing the id from any other row first. */
   link(identity: Identity, userId: string): Promise<void>;
@@ -46,13 +58,13 @@ export async function resolveIdentity(store: IdentityStore, user: VerifiedUser):
     throw new HttpError(403, 'not_registered', 'This account is not registered with Skolar. Use the email your college has on file.');
   }
   if (matches.length > 1) {
-    console.error('Email is on both a student and a teacher row; refusing sign-in until admin data is fixed.');
+    console.error(`Email is on ${matches.length} rows (${matches.map((m) => m.role).join(', ')}); refusing sign-in until admin data is fixed.`);
     throw new HttpError(403, 'account_conflict', 'This account needs attention from the college office.');
   }
   const identity = matches[0] as Identity;
   if (identity.authUserId !== user.userId) {
     if (identity.authUserId !== null) {
-      console.warn(`Re-linking ${identity.role} ${identity.role === 'student' ? identity.studentId : identity.teacherId} to a new Supabase user.`);
+      console.warn(`Re-linking ${identity.role} ${rowIdOf(identity)} to a new Supabase user.`);
     }
     await store.link(identity, user.userId);
   }

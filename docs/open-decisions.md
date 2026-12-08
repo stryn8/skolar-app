@@ -3,7 +3,7 @@
 ## A. Decided on 2026-12-07
 - Auth: Supabase Auth. Google sign-in is the main way in for students and teachers; emailed 6-digit code is the backup (reg no for students, email for teachers).
 - Old intro screen: dropped.
-- Admin data for the prototype: seed script only; the Next.js admin comes later.
+- Admin data for the prototype: seed script only. Decided 2026-12-08: a first Next.js admin dashboard exists (overview, marks release, read-only lists) with a real admin role (`Admin` table, email-code sign-in, `DEMO_ADMIN_EMAIL` in apps/api/.env). Editing admin data (students, timetable, syllabus) in the dashboard comes later.
 - Development: Claude Code in a local terminal; app tested on an Android Studio emulator.
 
 ## B. Defaults taken (change any of these before the agent builds on them)

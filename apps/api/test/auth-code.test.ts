@@ -8,6 +8,8 @@ import { RateLimiter } from '../src/lib/rate-limit.js';
 import { FakeCodeService, GOOD_CODE, MemoryIdentityStore, fakeCodeDeps } from './helpers/auth.js';
 import { MemoryAttendanceStore } from './helpers/attendance.js';
 import { MemoryTeachingStore } from './helpers/teaching.js';
+import { MemoryAcademicStore } from './helpers/academics.js';
+import { MemoryAdminStore } from './helpers/admin.js';
 
 let codes: FakeCodeService;
 let app: ReturnType<typeof createApp>;
@@ -21,7 +23,7 @@ function build(overrides: Partial<ReturnType<typeof fakeCodeDeps>> = {}) {
       throw new HttpError(401, 'unauthorized', 'Sign in to continue.');
     },
     identities: new MemoryIdentityStore([]),
-    ...fakeCodeDeps(codes), attendance: new MemoryAttendanceStore(), teaching: new MemoryTeachingStore(),
+    ...fakeCodeDeps(codes), attendance: new MemoryAttendanceStore(), teaching: new MemoryTeachingStore(), academics: new MemoryAcademicStore(), admin: new MemoryAdminStore(),
     now: () => clock,
     ...overrides,
   });

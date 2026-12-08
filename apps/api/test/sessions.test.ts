@@ -16,6 +16,8 @@ import type { SessionRow, SubjectRow } from '../src/teaching/store.js';
 import { MemoryAttendanceStore } from './helpers/attendance.js';
 import { MemoryIdentityStore, demoStudent, demoTeacher, fakeCodeDeps, makeTestKeys, signToken, type TestKeys } from './helpers/auth.js';
 import { MemoryTeachingStore } from './helpers/teaching.js';
+import { MemoryAcademicStore } from './helpers/academics.js';
+import { MemoryAdminStore } from './helpers/admin.js';
 
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const ME = demoTeacher().teacherId;
@@ -114,7 +116,7 @@ beforeEach(() => {
     ...fakeCodeDeps(),
     now: () => NOW,
     attendance: new MemoryAttendanceStore(),
-    teaching: store,
+    teaching: store, academics: new MemoryAcademicStore(), admin: new MemoryAdminStore(),
   });
 });
 

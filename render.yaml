@@ -1,0 +1,38 @@
+# Render Blueprint for the Skolar API (phase 9a). Render > New > Blueprint, pick this repo.
+# Free web services sleep after 15 minutes idle and take about a minute to wake; the app keeps
+# showing its saved copy meanwhile. Values marked `sync: false` are typed in on Render when the
+# Blueprint is created (copy them from apps/api/.env). Nothing secret is kept in this file.
+services:
+  - type: web
+    name: skolar-api
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    # Only the API and the shared package are installed (not the mobile or admin apps).
+    # --prod=false keeps tsx and the Prisma CLI, which the start command and `prisma generate` need.
+    buildCommand: corepack enable && pnpm install --frozen-lockfile --prod=false --filter "api..."
+    startCommand: pnpm --filter api start
+    healthCheckPath: /health
+    autoDeploy: false
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: SUPABASE_JWT_AUDIENCE
+        value: authenticated
+      # Supabase transaction pooler (port 6543).
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_JWKS_URL
+        sync: false
+      - key: SUPABASE_JWT_ISSUER
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: CODE_HINT_SECRET
+        sync: false
+      # Optional until push notifications are set up.
+      - key: EXPO_ACCESS_TOKEN
+        sync: false

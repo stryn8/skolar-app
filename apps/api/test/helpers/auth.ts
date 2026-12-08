@@ -3,7 +3,7 @@
 import { randomUUID } from 'node:crypto';
 import { SignJWT, createLocalJWKSet, exportJWK, generateKeyPair, type CryptoKey } from 'jose';
 import type { SessionResponse } from '@skolar/shared';
-import type { Identity, IdentityStore } from '../../src/auth/identity.js';
+import { rowIdOf, type Identity, type IdentityStore } from '../../src/auth/identity.js';
 import type { CodeService, SignInDirectory } from '../../src/auth/sign-in-codes.js';
 import { createTokenVerifier, type VerifyToken } from '../../src/auth/token.js';
 
@@ -61,10 +61,9 @@ export class MemoryIdentityStore implements IdentityStore {
   }
 
   async link(identity: Identity, userId: string): Promise<void> {
-    const id = identity.role === 'student' ? identity.studentId : identity.teacherId;
+    const id = rowIdOf(identity);
     for (const r of this.rows) {
-      const rowId = r.role === 'student' ? r.studentId : r.teacherId;
-      if (rowId === id) r.authUserId = userId;
+      if (rowIdOf(r) === id) r.authUserId = userId;
       else if (r.authUserId === userId) r.authUserId = null;
     }
     this.links.push({ id, userId });
@@ -91,6 +90,14 @@ export const demoTeacher = (): Extract<Identity, { role: 'teacher' }> => ({
   department: 'IT',
 });
 
+export const demoAdmin = (): Extract<Identity, { role: 'admin' }> => ({
+  role: 'admin',
+  adminId: '33333333-3333-4333-8333-333333333333',
+  authUserId: null,
+  email: 'admin@example.com',
+  name: 'Demo Admin',
+});
+
 // ---------- backup sign-in codes ----------
 
 export const GOOD_CODE = '123456';
@@ -110,12 +117,12 @@ export class FakeCodeService implements CodeService {
   }
 }
 
-export const memoryDirectory = (contacts: Record<string, string>, teacherEmails: string[]): SignInDirectory => ({
+export const memoryDirectory = (contacts: Record<string, string>, staffEmails: string[]): SignInDirectory => ({
   async emailForRegNo(regNo) {
     return contacts[regNo] ?? null;
   },
-  async teacherEmail(email) {
-    return teacherEmails.includes(email) ? email : null;
+  async staffEmail(email) {
+    return staffEmails.includes(email) ? email : null;
   },
 });
 

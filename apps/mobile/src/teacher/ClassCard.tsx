@@ -1,5 +1,6 @@
 // One class on the teacher's day: time, subject, section and room, and where attendance stands.
 import { periodTimes, type ClassSession } from '@skolar/shared';
+import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { formatWhen, periodLabel } from '@/lib/format';
 import { usePendingSync } from '@/offline/sync';
@@ -68,6 +69,18 @@ export function ClassCard({ session, today, onOpen, onChange }: { session: Class
           </AppText>
           {pending ? <Tag text="Pending sync" tone="amber" /> : null}
         </View>
+        <View style={styles.actions}>
+          <Pressable
+            onPress={() => router.push({ pathname: '/teacher/syllabus/[id]', params: { id: session.subject.subjectId } })}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={`${session.subject.name} syllabus`}
+            style={({ pressed }) => [styles.change, pressed && styles.pressed]}
+          >
+            <AppText variant="label" tone="muted">
+              Syllabus
+            </AppText>
+          </Pressable>
         {change ? (
           <Pressable
             onPress={onChange}
@@ -81,6 +94,7 @@ export function ClassCard({ session, today, onOpen, onChange }: { session: Class
             </AppText>
           </Pressable>
         ) : null}
+        </View>
       </View>
     </Pressable>
   );
@@ -104,6 +118,7 @@ const styles = StyleSheet.create({
   struck: { textDecorationLine: 'line-through' },
   bottom: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: spacing.s, minHeight: 32 },
   state: { flexDirection: 'row', alignItems: 'center', gap: spacing.s, flexShrink: 1, flexWrap: 'wrap' },
+  actions: { flexDirection: 'row', alignItems: 'center' },
   change: { minHeight: 32, minWidth: touchTarget, paddingHorizontal: spacing.s, borderRadius: radii.control, alignItems: 'center', justifyContent: 'center' },
   tag: { borderWidth: 1, borderColor: colors.surface, borderRadius: radii.control, paddingHorizontal: spacing.s, paddingVertical: 1 },
   tagAmber: { borderColor: colors.amber },

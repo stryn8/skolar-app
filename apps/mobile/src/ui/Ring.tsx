@@ -18,13 +18,19 @@ export interface RingProps {
   stroke: number;
   /** Small line under the value, such as "Overall". */
   label?: string;
+  /** Grade rings: text in the centre in place of the percentage (such as "8.33" or "A"). */
+  display?: string;
+  /** Grade rings: arc colour in place of the zone colour. */
+  color?: string;
+  /** Grade rings: what a screen reader says in place of the attendance wording. */
+  accessibilityLabel?: string;
 }
 
 /**
  * Attendance ring (port spec): zone-coloured arc over a faint track, value with 2 decimals.
  * The arc fills from 0 once per value; reduce motion shows it filled at once.
  */
-export function Ring({ percent, zone, size, stroke, label }: RingProps) {
+export function Ring({ percent, zone, size, stroke, label, display, color: colorOverride, accessibilityLabel }: RingProps) {
   const reduceMotion = useReducedMotion();
   const r = (size - stroke) / 2;
   const circumference = 2 * Math.PI * r;
@@ -38,7 +44,7 @@ export function Ring({ percent, zone, size, stroke, label }: RingProps) {
   }, [target, reduceMotion, progress]);
 
   const arc = useAnimatedProps(() => ({ strokeDashoffset: circumference * (1 - progress.value) }));
-  const color = zone ? zoneColors[zone] : colors.muted;
+  const color = colorOverride ?? (zone ? zoneColors[zone] : colors.muted);
   const valueSize = Math.round(size * 0.15);
 
   return (
@@ -46,7 +52,9 @@ export function Ring({ percent, zone, size, stroke, label }: RingProps) {
       style={{ width: size, height: size }}
       accessible
       accessibilityRole="progressbar"
-      accessibilityLabel={`${label ? `${label} ` : ''}attendance ${percent === null ? 'not started' : `${percent.toFixed(2)} percent`}`}
+      accessibilityLabel={
+        accessibilityLabel ?? `${label ? `${label} ` : ''}attendance ${percent === null ? 'not started' : `${percent.toFixed(2)} percent`}`
+      }
     >
       <Svg width={size} height={size}>
         <Circle cx={size / 2} cy={size / 2} r={r} stroke={color} strokeOpacity={0.1} strokeWidth={stroke} fill="none" />
@@ -65,7 +73,7 @@ export function Ring({ percent, zone, size, stroke, label }: RingProps) {
       </Svg>
       <View style={styles.centre} pointerEvents="none">
         <AppText style={{ fontSize: valueSize, lineHeight: Math.round(valueSize * 1.25) }} maxFontSizeMultiplier={1.2}>
-          {formatPercent(percent)}
+          {display ?? formatPercent(percent)}
         </AppText>
         {label ? (
           <AppText variant="caption" tone="muted" maxFontSizeMultiplier={1.2}>

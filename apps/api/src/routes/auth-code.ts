@@ -50,7 +50,7 @@ export function authCodeRouter(deps: CodeRouteDeps): Router {
     if (!ipOk || !keyOk) throw tooMany();
   };
   const findEmail = (body: CodeRequest) =>
-    'regNo' in body ? deps.directory.emailForRegNo(body.regNo) : deps.directory.teacherEmail(body.email);
+    'regNo' in body ? deps.directory.emailForRegNo(body.regNo) : deps.directory.staffEmail(body.email);
 
   const router = Router();
 
