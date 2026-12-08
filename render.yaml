@@ -33,6 +33,4 @@ services:
         sync: false
       - key: CODE_HINT_SECRET
         sync: false
-      # Optional until push notifications are set up.
-      - key: EXPO_ACCESS_TOKEN
-        sync: false
+      # EXPO_ACCESS_TOKEN goes here once push notifications are set up (the API runs without it).
